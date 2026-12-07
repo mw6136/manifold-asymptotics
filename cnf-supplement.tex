@@ -1,0 +1,606 @@
+% -------------------------------------------------------------------- %
+% Supplementary material for the Combustion and Flame paper
+% (cnf-template.tex), from the supplementary-material template of
+% PCI_LaTeX_41.tex.  Build: pdflatex, bibtex, pdflatex x2.
+% -------------------------------------------------------------------- %
+
+\documentclass[10pt]{article} % here we use the article class, rather than elsarticle
+
+\usepackage[square,numbers,sort&compress,comma]{natbib}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{stmaryrd}
+\usepackage{mathtools}
+\usepackage{caption}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{latexsym}
+\usepackage{times}
+\usepackage[pagewise]{lineno}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{placeins}
+
+% -------------------------------------------------------------------- %
+
+\topmargin - 12pt % might need to be set to 0pt for some installations
+\oddsidemargin 32pt
+\textheight 610pt
+\textwidth 408pt
+\columnsep 24pt
+
+% -------------------------------------------------------------------- %
+
+\def\thepage{}
+
+\newcommand{\nomenclature}% - name of command
+              [1]% - number of arguments
+              {% - begin definition
+               \bgroup% - begin a local group
+               \flushleft% - turn on flushleft option
+               \small\bf% - select font
+               #1% - insert title text
+               \par% - end a paragraph (skip \parsep)
+               \egroup% - terminate local group
+              }% - complete definition
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\section}% - name of command
+              [1]% - number of arguments
+              {% - begin definition
+               \refstepcounter{section}% - increment counter (outside the group, so that \label sees it)
+               \bgroup% - begin a local group
+               \flushleft% - turn on flushleft option
+               \small\bf% - select font
+               S\arabic{section}. #1% - insert title text
+               \par% - end a paragraph (skip \parsep)
+               \egroup\nobreak% - terminate local group; keep the heading with the text below
+              }% - complete definition
+
+\renewcommand{\subsection}% - name of command
+              [1]% - number of arguments
+              {% - begin definition
+               \refstepcounter{subsection}% - increment counter (outside the group, so that \label sees it)
+               \bgroup% - begin a local group
+               \flushleft% - turn on flushleft option
+               \small\em% - select font
+               S\arabic{section}.% - insert title text
+               \arabic{subsection}. #1% - insert title text
+               \par% - end a paragraph (skip \parsep)
+               \egroup\nobreak% - terminate local group; keep the heading with the text below
+              }% - complete definition
+
+\newcommand{\acknowledgement}% - name of command
+              [1]% - number of arguments
+              {% - begin definition
+               \bgroup% - begin a local group
+               \flushleft% - turn on flushleft option
+               \small\bf% - select font
+               #1% - insert title text
+               \par% - end a paragraph (skip \parsep)
+               \egroup% - terminate local group
+              }% - complete definition
+
+\newcommand{\sectionbib}% - name of command
+              [1]% - number of arguments
+              {% - begin definition
+               \bgroup% - begin a local group
+               \flushleft% - turn on flushleft option
+               \small\bf% - select font
+               #1% - insert title text
+               \par% - end a paragraph (skip \parsep)
+               \egroup% - terminate local group
+              }% - complete definition
+
+\renewcommand\figurename{Fig.}
+\renewcommand{\captionsize}{\footnotesize}
+\setlength\abovecaptionskip{0pt}
+\setlength\belowcaptionskip{0pt}
+
+\renewcommand\bibsection{\sectionbib{\refname}}
+
+\makeatletter
+\renewcommand{\thefigure}{S\@arabic\c@figure}
+\renewcommand{\thetable}{S\@arabic\c@table}
+\renewcommand{\theequation}{S\@arabic\c@equation}
+\makeatother
+
+\setlength\bibsep{0pt}
+\renewcommand{\arraystretch}{1.15}
+% let float pages and page tops fill, so that the figures do not leave sparse pages
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.66}  % lets Figs. S19 and S20 share a float page
+% stack the floats of a float page from the top, as on text pages
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{\floatsep}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+% no line of a paragraph left alone at the top or bottom of a page
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+
+
+\pagenumbering{arabic}
+
+%%=====================================================================
+%% Notation of the paper (Mueller, Combust. Flame 214 (2020) 287-305)
+%%=====================================================================
+\newcommand{\gpv}{\Lambda}
+\newcommand{\chizz}{\chi_{ZZ}}
+\newcommand{\chizl}{\chi_{Z\gpv}}
+\newcommand{\chill}{\chi_{\gpv\gpv}}
+\newcommand{\mdotl}{\dot{m}_{\gpv}}
+\newcommand{\Zst}{Z_{\mathrm{st}}}
+\newcommand{\betaL}{\beta_{L}}
+\newcommand{\dd}{\mathrm{d}}
+
+% -------------------------------------------------------------------- %
+
+\usepackage{threeparttable}  % table captions as wide as their tables
+\captionsetup[table]{position=top,skip=3pt}  % a small gap between a table caption and the top rule
+\usepackage{siunitx}  % number columns centered under their headings
+\begin{document}
+
+\title{\LARGE Supplementary material: Activation-energy asymptotics of the two-dimensional manifold equations for multi-modal turbulent combustion}
+
+\author{{\large Michael D. Walker$^{\, a,*}$ and Michael E. Mueller$^{\, a}$}\\[10pt]
+        {\footnotesize \em $^a$Department of Mechanical and Aerospace Engineering, Princeton University, Princeton, NJ 08544}}
+
+\date{}
+
+% -------------------------------------------------------------------- %
+
+\small
+\baselineskip 10pt
+
+% -------------------------------------------------------------------- %
+
+\vspace{50pt}
+\maketitle
+\suppressfloats[t]  % no float above the title
+\noindent\rule{\textwidth}{0.5pt}
+
+
+\vspace{20pt}\noindent
+*Corresponding author.
+
+\acknowledgement{} \addvspace{10pt}
+\noindent
+This supplement gives the details behind the comparison with solutions of the two-dimensional manifold equations (Section~\ref{sec:s_pdrs}), the estimate of the Zel'dovich number of the diluted hydrogen from the one-dimensional S-curve (Section~\ref{sec:s_beta}), the computation of the zero mode of the asymmetric reaction-layer problem (Section~\ref{sec:s_mode}), and the condition number of the diffusion tensor of the manifold equations for the alignment closure of Novoselov \emph{et al.} \cite{NOVOSELOV2021_1} (Section~\ref{sec:s_cond}). The supplement also collects the figures of the analysis that the paper describes in words (Section~\ref{sec:s_figs}). Sections, figures, and tables with the prefix S are those of this supplement.
+
+\vspace{10pt}
+
+
+%%=====================================================================
+\section{Two-dimensional manifold solutions\label{sec:s_pdrs}}
+%%=====================================================================
+
+\subsection{Systems and numerical setup}
+
+The solutions were computed with the \texttt{maniZL} solver of \texttt{PDRs} \cite{MUELLER2020}, with unity Lewis numbers, at atmospheric pressure, and with both streams at $300$~$\mathrm{[K]}$, for the three systems of Table~\ref{tab:s_systems}. The hydrogen systems use a reduced San Diego mechanism \cite{UCSD_MECH}; methane uses GRI-Mech~3.0 \cite{GRIMECH30} without nitrogen chemistry ($36$ species and $219$ reactions), which moves the one-dimensional extinction limit by $0.1\%$. Each system is computed at one $\chizz^{\mathrm{st}}$ below the extinction value, with the dissipation-rate closures of \cite{NOVOSELOV2021_1} and $\mathcal{R} = \chill^{\mathrm{ref}} / \chizz^{\mathrm{st}}$ varied from $0.01$ to $30$. Figure~\ref{fig:s_pdrs_scurves} shows the one-dimensional S-curves of the three systems.
+
+Because \texttt{maniZL} holds the reference variable fixed, the nonlinear reference of \cite{NOVOSELOV2021_1} was imposed through the initial profile, built from the solutions of the one-dimensional manifold equations on the upper and middle branches of the S-curve of each system. Each solution is placed at the progress-variable value $\lambda = Y_{\mathrm{ref}}(\Zst) / Y_{\mathrm{ref},\mathrm{eq}}(\Zst)$, the reference variable of the solution at $\Zst$ normalized by the equilibrium value. At each $Z$, the reference variable at $\gpv = \lambda$ equals that of the solution, and between neighboring values of $\lambda$, the reference variable is interpolated in $\gpv$ with monotone cubic interpolation. From the first interval in which the slope in $\gpv$ falls below $0.02 \, Y_{\mathrm{ref},\mathrm{eq}}$ up to $\gpv = 1$, the slope is raised to that value and each column is rescaled to end at equilibrium. This keeps the reference smooth at $\Zst$, whereas a blend with $2\%$ of the linear reference brings back a local minimum of $\mdotl$ there (Fig.~\ref{fig:s_pdrs_refcon}). For methane, the reference variable is $Y_{\mathrm{CO_2}} + Y_{\mathrm{CO}} + Y_{\mathrm{H_2O}} + Y_{\mathrm{H_2}}$, since $Y_{\mathrm{H_2O}}$ alone exceeds the equilibrium value on the rich side of the one-dimensional methane solutions ($Z \ge 0.078$). The methane solutions on the finer grids were computed with the same equations solved in \texttt{Python} and converged to a scaled residual of $10^{-8}$; on a common grid, the two codes give displacements that differ by $10^{-5}$ to $3 \times 10^{-5}$.
+
+The cases without alignment were computed on three nested grids in $\gpv$, each halving every interval of the one before, and at $\mathcal{R} = 0$, without diffusion in $\gpv$. A grid with every interval in $Z$ halved was used as a further check. On a machine with two cores and $8$~$\mathrm{[GB]}$ of memory, one solve took from under a minute to $28$~$\mathrm{[min]}$ and used at most $3.4$~$\mathrm{[GB]}$ (Fig.~\ref{fig:s_pdrs_cost}).
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_S_curves.pdf}
+\caption{\label{fig:s_pdrs_scurves}One-dimensional S-curves of the three systems, computed with \texttt{PDRs} on the grid in $Z$ of the two-dimensional solutions, showing the maximum temperature against $\chizz^{\mathrm{st}}$ on the upper (solid) and middle (dashed) branches, whose solutions define the nonlinear reference. Left, the diluted hydrogen; middle, the hydrogen with $\Zst = 0.055$; right, methane-air, with the upper branch of the full GRI-Mech~3.0 on $199$ grid points (thin line) for comparison. The dotted line marks the extinction value $\chi_E$ of $\chizz^{\mathrm{st}}$.}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_reference_construction.pdf}
+\caption{\label{fig:s_pdrs_refcon}Construction of the nonlinear reference, for the hydrogen with $\Zst = 0.055$ at $\chizz^{\mathrm{st}} = 426$~$\mathrm{[1/s]}$ and $\mathcal{R} = 1$, without alignment, showing $\mdotl / \rho$ along $\gpv$ at $\Zst$ (left), with the progress-variable values $\lambda_{\mathrm{m}}$ and $\lambda_{\mathrm{u}}$ of the one-dimensional manifolds on the middle and upper branches at this $\chizz^{\mathrm{st}}$ (dotted), and across $Z$ at $\gpv = 0.55$, inside the burning window (right). Solid: the reference used, $Y_{\mathrm{ref}}^{\mathrm{1D}}$ interpolated between the one-dimensional manifolds, with the slope in $\gpv$ raised to $0.02 \, Y_{\mathrm{ref},\mathrm{eq}}$ from the first interval in which the slope falls below that value up to $\gpv = 1$, and each column rescaled to end at equilibrium. Dashed: a blend with $2\%$ of the linear reference, which carries the slope discontinuity of $Y_{\mathrm{ref},\mathrm{eq}}$ at $\Zst$ and so a local minimum of $\mdotl$ there.}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{PDRs_solver_cost.pdf}
+\caption{\label{fig:s_pdrs_cost}Cost of the two-dimensional solutions, on a machine with two cores and $8$~$\mathrm{[GB]}$ of memory running one solve at a time. Left: wall time per solve; middle: peak memory; both against the number of unknowns, the species and temperature at the interior grid points. Circles, \texttt{PDRs}; squares, the same equations solved in \texttt{Python} with a sparse direct solver; open symbols, preliminary solutions. Right: the mean wall time of the \texttt{Python} solutions for methane over the sweep in $\mathcal{R}$, on $25$ points in $Z$, split between the Jacobians, their factorizations, the residuals, and the linear solves.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{\label{tab:s_systems}Systems computed. The extinction value of $\chizz^{\mathrm{st}}$ is that of the one-dimensional S-curve on the grid in $Z$ of the two-dimensional solutions ($26.68$~$\mathrm{[1/s]}$ for methane on $25$ points, $28.12$ on $51$). Grids are given as points in $Z \times \gpv$.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\hline
+System & Fuel stream (mass) & $\Zst$ [$-$] & $\gamma$ [$-$] & Extinction $\chizz^{\mathrm{st}}$ [$\mathrm{1/s}$] & Runs at [$\mathrm{1/s}$] & Grids\\
+\hline
+Diluted $\mathrm{H_2}$ & $3\%$ $\mathrm{H_2}$, $97\%$ $\mathrm{N_2}$ & 0.4945 & 0.011 & 1201 & 500 & $41 \times 91$, $183$, $367$\\
+$\mathrm{H_2}$, $\Zst = 0.055$ & $50\%$ $\mathrm{H_2}$, $50\%$ $\mathrm{N_2}$ & 0.0554 & 0.889 & 513.5 & 426 & $41 \times 91$, $183$, $367$\\
+$\mathrm{CH_4}$/air & $\mathrm{CH_4}$ & 0.0552 & 0.890 & 26.68 & 22.1 & $25 \times 61$, $123$, $247$\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\subsection{The linear reference}
+
+With the linear reference, $Y_{\mathrm{ref}} = \gpv \, Y_{\mathrm{ref},\mathrm{eq}}(Z)$, the diluted hydrogen at $\chizz^{\mathrm{st}} = 1000$~$\mathrm{[1/s]}$ ($0.83$ of the extinction value) has $\mdotl / \rho$ between $-2.6 \times 10^{3}$ and $-1.26 \times 10^{5}$~$\mathrm{[1/s]}$ along the whole grid column at $\Zst$ for $\mathcal{R}$ from $0.001$ to $10$ (Fig.~\ref{fig:s_pdrs_linref}), while $86$--$93\%$ of the manifold as a whole has $\mdotl > 0$. The reference inherits the slope discontinuity of the equilibrium profile at $\Zst$, so $\chizz \, \partial^{2} Y_{\mathrm{ref}} / \partial Z^{2} / 2$ is a large negative spike there, and $\mdotl$, which is set pointwise by the reference-species budget, inherits the spike. No burning window crosses $\Zst$. The nonlinear reference is smooth at $\Zst$ by construction, and the results below use the nonlinear reference.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_linear_reference.pdf}
+\par\vspace{1mm}
+\caption{\label{fig:s_pdrs_linref}Solutions with the linear reference, $Y_{\mathrm{ref}} = \gpv \, Y_{\mathrm{ref},\mathrm{eq}}(Z)$, for the diluted hydrogen at $\chizz^{\mathrm{st}} = 1000$~$\mathrm{[1/s]}$, $0.83$ of the extinction value, showing the normalized heat release rate, with the contours $\mdotl = 0$ (solid) and the line $Z = \Zst$ (dotted). Top row: without alignment at $\mathcal{R} = 0.001$ and $10$, and with $a = +0.5$ at $\mathcal{R} = 10$. Bottom row: $a = -0.5$ and the $\tanh$ model with $s = +1$ and $-1$, at $\mathcal{R} = 10$. The contours bound a narrow strip along $\Zst$ in which $\mdotl < 0$ at all $\gpv$, so that no burning window crosses $\Zst$.}
+\end{figure}
+
+\subsection{Extension of burning (Prediction 1)}
+
+The burning window at $\Zst$ is the range of $\gpv$ in which $\mdotl > 0$ on the column at $\Zst$. At $\mathcal{R} = 0$, the extinction-side (lower) edge lies at $\lambda_{\mathrm{m}}$, the progress-variable value of the one-dimensional manifold on the middle branch at the same $\chizz^{\mathrm{st}}$, to within $1.5 \times 10^{-4}$ on all grids ($3 \times 10^{-7}$ for the hydrogen with $\Zst = 0.055$, whose S-curve includes a one-dimensional solution at the $\chizz^{\mathrm{st}}$ of the two-dimensional computations). Table~\ref{tab:s_p1} and Fig.~\ref{fig:s_pdrs_p1} give the displacement of this edge from the position at $\mathcal{R} = 0$, the quantity plotted with the verification of the $2 / 5$ scaling in the paper. Where the values are marked as converged, they change by $0.05$--$3\%$ between grids (Fig.~\ref{fig:s_pdrs_grids}), and halving the intervals in $Z$ changes the hydrogen values by $3$--$6\%$.
+
+For small $\mathcal{R}$, the displacement is linear in $\chill$ in all three systems. The edge is a simple zero of $\mdotl$. Diffusion in $\gpv$ adds to $\mdotl$ a term of order $\chill$ at a point where $\partial \mdotl / \partial \gpv$ is finite, and the zero moves by that term over the slope. For the diluted hydrogen, the window narrows as $\mathcal{R}$ grows and closes at $\mathcal{R} \approx 8.35$, and the local slope falls continuously on the way, through $2 / 5$ near $\mathcal{R} = 1.4$. The values marked with a dagger are set by the reference rather than by $\chill$. On the grid columns on either side of $\Zst$, the cubic interpolation between the one-dimensional manifolds leaves a step in the second derivative of the reference in $\gpv$ at the progress-variable value $\lambda$ of each manifold, and the explicit term $\chill \, \partial^{2} Y_{\mathrm{ref}} / \partial \gpv^{2} / 2$ of $\mdotl$ has a step there as well, proportional to $\chill$. Where the edge crosses one of these values, the displacement does not converge with the grid.
+
+\begin{table}[!tbp]
+\centering
+\begin{threeparttable}
+\caption{\label{tab:s_p1}Displacement of the extinction-side edge of the burning window at $\Zst$ from the position at $\mathcal{R} = 0$, on the finest grid in $\gpv$ ($367$ points for hydrogen, $247$ for methane; at $\mathcal{R} = 0.01$ for the diluted hydrogen, $183$), in units of $10^{-3}$, and the local logarithmic slope from the previous $\mathcal{R}$. Dagger: not converged in the grid, or the edge crosses the progress-variable value of one of the one-dimensional manifolds that define the reference. The methane window at $\mathcal{R} = 30$ merges with a burning band at lower $\gpv$.}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{rcccccc}
+\hline
+& \multicolumn{2}{c}{Diluted $\mathrm{H_2}$} & \multicolumn{2}{c}{$\mathrm{H_2}$, $\Zst = 0.055$} & \multicolumn{2}{c}{$\mathrm{CH_4}$/air}\\
+$\mathcal{R}$ [$-$] & Displacement [$10^{-3}$] & Slope [$-$] & Displacement [$10^{-3}$] & Slope [$-$] & Displacement [$10^{-3}$] & Slope [$-$]\\
+\hline
+0.01 & 0.592 & -- & -- & -- & 0.0289 & --\\
+0.03 & 1.72 & 0.96 & 0.0607 & -- & 0.0873 & 1.01\\
+0.1 & 5.27 & 0.94 & 0.197 & 0.97 & 0.293 & 1.00\\
+0.3 & 13.1 & 0.83 & 0.576 & 0.97 & 0.899 & 1.02\\
+1 & 27.6 & 0.62 & 1.96 & 1.01 & 3.03\,$^\dagger$ & 1.01\,$^\dagger$\\
+3 & 40.8 & 0.34 & 7.52\,$^\dagger$ & 1.24\,$^\dagger$ & 4.24\,$^\dagger$ & 0.30\,$^\dagger$\\
+10 & -- & -- & 11.6\,$^\dagger$ & 0.36\,$^\dagger$ & 5.57\,$^\dagger$ & 0.23\,$^\dagger$\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+The end of the burning branch was located by raising $\chizz^{\mathrm{st}}$ at fixed $\mathcal{R}$ until the window at $\Zst$ closed (Table~\ref{tab:s_ends} and Figs.~\ref{fig:s_pdrs_branch} and \ref{fig:s_pdrs_branch_ch4}). For methane at $\mathcal{R} = 0$, the branch ends at the one-dimensional limit, within $0.06\%$ on two grids in $\gpv$; with diffusion in $\gpv$, the branch ends past that limit, by up to $0.5\%$ for $\mathcal{R} = 0.01$--$0.3$, the sign of Prediction~1. Diffusion in $\gpv$ heats the rows of the window next to the turning point, by $0.7$--$3.7$~$\mathrm{[K]}$ at $\mathcal{R} = 0.1$, because the temperature curves upward in $\gpv$ there. The window at $\Zst$ is interpolated between two grid columns, and with $51$ points in $Z$, the window ends $2\%$ later at both $\mathcal{R} = 0$ and $0.1$, so this measure locates the end only to about $2\%$, more than the variation of the end with $\mathcal{R}$ below $\mathcal{R} \approx 1$. Beyond $\mathcal{R} \approx 1$, where the outer structure is dominated by diffusion in $\gpv$, the end moves to lower $\chizz^{\mathrm{st}}$ in both systems with $\gamma = 0.89$. For the diluted hydrogen, the two-dimensional branch ends at $0.74$--$0.81$ of the extinction value, where the upper edge of the window, a sink of the advection in $\gpv$, leaves $\lambda_{\mathrm{u}}$, the progress-variable value of the one-dimensional manifold on the upper branch; this end is set by that edge, whose position depends on the grid, rather than by the turning point.
+
+\begin{figure}[!t]  % on a text page, with the text below it
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_P1_edges.pdf}
+\par\vspace{1mm}
+\caption{\label{fig:s_pdrs_p1}Burning window at $\Zst$ without alignment against $\mathcal{R}$; top to bottom, the hydrogen with $\Zst = 0.055$, the diluted hydrogen, and methane-air, on the finest grids. Left: the extinction-side edge $\gpv_{\mathrm{m}}$ and the upper edge $\gpv_{\mathrm{u}}$, with the progress-variable values $\lambda_{\mathrm{m}}$ and $\lambda_{\mathrm{u}}$ of the one-dimensional manifolds on the middle and upper branches (dotted). Right: displacement of the lower edge from the position at $\mathcal{R} = 0$ (filled circles) and from $\lambda_{\mathrm{m}}$ (open circles), and of the upper edge (squares).}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_P1_grids.pdf}
+\caption{\label{fig:s_pdrs_grids}Grid convergence of the displacement of the extinction-side edge at $\Zst$, $\gpv_{\mathrm{m}}(0) - \gpv_{\mathrm{m}}(\mathcal{R})$ (top), and of the local slope in logarithmic coordinates (bottom); left to right, the hydrogen with $\Zst = 0.055$, the diluted hydrogen, and methane-air. Blue, light to dark: three nested grids in $\gpv$, each halving every interval of the one before ($91$, $183$, and $367$ points for hydrogen, $61$, $123$, and $247$ for methane); orange: every interval in $Z$ halved, on the coarsest grid in $\gpv$; black: the extrapolation from the three grids. In the shaded ranges of $\mathcal{R}$, the edge crosses the progress-variable value of one of the one-dimensional manifolds that define the reference, where the second derivative of the reference in $\gpv$ has a step, and the values do not converge.}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_branch_ends.pdf}
+\par\vspace{1mm}
+\caption{\label{fig:s_pdrs_branch}End of the burning branch, from scans in $\chizz^{\mathrm{st}}$ at fixed $\mathcal{R}$; top to bottom, the hydrogen with $\Zst = 0.055$ and the diluted hydrogen ($41 \times 183$ points), and methane-air ($25 \times 61$). Left: the burning margin $m^{*}$, the largest $\mdotl / \rho$ at $\Zst$ near the progress-variable value of the turning point; the branch ends where $m^{*}$ falls through zero. Middle: the end of the branch over the extinction value $\chi_E$ of the one-dimensional S-curve. Right: the shift of the branch end from $\mathcal{R} = 0.3$. The diluted hydrogen branch ends where the upper edge of the window leaves $\lambda_{\mathrm{u}}$, the progress-variable value of the one-dimensional manifold on the upper branch.}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{PDRs_branch_end_CH4.pdf}
+\caption{\label{fig:s_pdrs_branch_ch4}End of the methane burning branch at small $\mathcal{R}$. Left: $\chi_{\mathrm{ext}} / \chi_E$ for the window at $\Zst$ on three grids ($25 \times 61$, $25 \times 123$, and $51 \times 61$ points, \texttt{Python}) and on $25 \times 25$ points (\texttt{PDRs}), each against the one-dimensional limit on the same grid in $Z$; open symbols, dotted: the column $Z = 0.0563$ alone, just rich of $\Zst$ on both grids in $Z$; red: the hydrogen with $\Zst = 0.055$. Middle: the edges of the window at $\Zst$ at $\chizz^{\mathrm{st}} = 0.99 \, \chi_E$, from the progress-variable values $\lambda_{\mathrm{m}}$ and $\lambda_{\mathrm{u}}$ of the one-dimensional manifolds at that $\chizz^{\mathrm{st}}$. Right: the burning margin $m^{*}$ at $\Zst$ along the scans at $\mathcal{R} = 0$, $0.03$, $0.3$, and $3$ ($25 \times 61$ points).}
+\end{figure}
+
+\begin{table}[!tbp]
+\centering
+\begin{threeparttable}
+\caption{\label{tab:s_ends}End of the burning branch, as a fraction of the one-dimensional extinction value of $\chizz^{\mathrm{st}}$ on the same grid.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\hline
+& \multicolumn{2}{c}{$\mathrm{CH_4}$/air} & $\mathrm{H_2}$\\
+$\mathcal{R}$ [$-$] & $25 \times 61$ & $25 \times 123$ & $\Zst = 0.055$\\
+\hline
+0 & 0.9997 & 1.0006 & --\\
+0.003 & 0.9998 & -- & --\\
+0.01 & 1.0003 & -- & --\\
+0.03 & 1.0021 & 1.0031 & --\\
+0.1 & 1.0047 & -- & --\\
+0.3 & 1.0049 & -- & 0.9983\\
+1 & 0.9985 & -- & 0.9971\\
+3 & 0.9878 & -- & 0.9942\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\subsection{Inclination of the reaction layer (Prediction 2)}
+
+Alignment was imposed with constant $a = \pm0.5$ and with the $\tanh$ model of \cite{NOVOSELOV2021_1} at $s = \pm1$, at $\mathcal{R} = 1$ and $10$ ($1$ and $3$ for the diluted hydrogen), each continued from the solution without alignment at the same $\mathcal{R}$. The two edges of the window were tracked along $Z$, and the slope of their displacement from the edges without alignment was fitted over $0.06$ in $Z$ on the rich side of the hydrogen with $\Zst = 0.055$ and over $0.15$ on each side of the diluted hydrogen. Table~\ref{tab:s_p2} summarizes the signs; Figs.~\ref{fig:s_pdrs_fields_dil_const}--\ref{fig:s_pdrs_fields_ch4_tanh} show the solutions and Figs.~\ref{fig:s_pdrs_edges_dil}--\ref{fig:s_pdrs_edges_ch4} the displacements of the edges. The extinction-side edge inclines the predicted way, and with the $\tanh$ model, the edge has the sign of the chevron in $6$ of $6$ slopes for the hydrogen with $\Zst = 0.055$, $7$ of $8$ for the diluted hydrogen, and $4$ of $4$ for methane (Fig.~\ref{fig:s_chevron}). The upper edge moves against the prediction. \texttt{maniZL} writes $\mdotl$ as the sum of the chemical source and the three diffusion terms of the reference variable, divided by the derivative of the reference variable in $\gpv$; the reference variable is the same in a solution with alignment and in the one without, and adding only the cross-diffusion term, $\chizl \, \partial^{2} Y_{\mathrm{ref}} / \partial Z \, \partial \gpv$, to $\mdotl$ without alignment reproduces the motion of the upper edge (Table~\ref{tab:s_p2}). The completed square of the paper reorients the other species; the reference variable cannot reorient, because the reference variable defines $\gpv$, and the difference enters $\mdotl$ directly.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_fields_const_H2_dil.pdf}
+\caption{\label{fig:s_pdrs_fields_dil_const}Two-dimensional solutions for the diluted hydrogen at $\chizz^{\mathrm{st}} = 500$~$\mathrm{[1/s]}$ with constant alignment, showing the normalized heat release rate, with the edges $\mdotl = 0$ of the burning window (solid) and the line $Z = \Zst$ (dotted). Left column, without alignment; middle and right columns, $a = +0.5$ and $a = -0.5$. Top row, $\mathcal{R} = 1$; bottom row, $\mathcal{R} = 3$. Red dashed: the inclination $\dd \gpv / \dd Z = \chizl / \chizz$, integrated from the edges without alignment at $\Zst$. Teal dotted: the zero of the source term without alignment with the cross-diffusion term $\chizl \, (\partial^{2} Y_{\mathrm{ref}} / \partial Z \, \partial \gpv) / (\partial Y_{\mathrm{ref}} / \partial \gpv)$ of the reference added.}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_fields_tanh_H2_dil.pdf}
+\caption{\label{fig:s_pdrs_fields_dil_tanh}Two-dimensional solutions for the diluted hydrogen at $\chizz^{\mathrm{st}} = 500$~$\mathrm{[1/s]}$ with the $\tanh$ alignment model, showing the normalized heat release rate, with the edges $\mdotl = 0$ of the burning window (solid) and the line $Z = \Zst$ (dotted). Left column, without alignment; middle and right columns, $s = +1$ and $s = -1$. Top row, $\mathcal{R} = 1$; bottom row, $\mathcal{R} = 3$. Red dashed: the inclination $\dd \gpv / \dd Z = \chizl / \chizz$, integrated from the edges without alignment at $\Zst$. Teal dotted: the zero of the source term without alignment with the cross-diffusion term $\chizl \, (\partial^{2} Y_{\mathrm{ref}} / \partial Z \, \partial \gpv) / (\partial Y_{\mathrm{ref}} / \partial \gpv)$ of the reference added.}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_fields_const_H2_055.pdf}
+\caption{\label{fig:s_pdrs_fields_z055_const}Two-dimensional solutions for the hydrogen with $\Zst = 0.055$ at $\chizz^{\mathrm{st}} = 426$~$\mathrm{[1/s]}$ with constant alignment, showing the normalized heat release rate, with the edges $\mdotl = 0$ of the burning window (solid) and the line $Z = \Zst$ (dotted). Left column, without alignment; middle and right columns, $a = +0.5$ and $a = -0.5$. Top row, $\mathcal{R} = 1$; bottom row, $\mathcal{R} = 10$. Red dashed: the inclination $\dd \gpv / \dd Z = \chizl / \chizz$, integrated from the edges without alignment at $\Zst$. Teal dotted: the zero of the source term without alignment with the cross-diffusion term $\chizl \, (\partial^{2} Y_{\mathrm{ref}} / \partial Z \, \partial \gpv) / (\partial Y_{\mathrm{ref}} / \partial \gpv)$ of the reference added.}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_fields_tanh_H2_055.pdf}
+\caption{\label{fig:s_pdrs_fields_z055_tanh}Two-dimensional solutions for the hydrogen with $\Zst = 0.055$ at $\chizz^{\mathrm{st}} = 426$~$\mathrm{[1/s]}$ with the $\tanh$ alignment model, showing the normalized heat release rate, with the edges $\mdotl = 0$ of the burning window (solid) and the line $Z = \Zst$ (dotted). Left column, without alignment; middle and right columns, $s = +1$ and $s = -1$. Top row, $\mathcal{R} = 1$; bottom row, $\mathcal{R} = 10$. Red dashed: the inclination $\dd \gpv / \dd Z = \chizl / \chizz$, integrated from the edges without alignment at $\Zst$. Teal dotted: the zero of the source term without alignment with the cross-diffusion term $\chizl \, (\partial^{2} Y_{\mathrm{ref}} / \partial Z \, \partial \gpv) / (\partial Y_{\mathrm{ref}} / \partial \gpv)$ of the reference added.}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_fields_const_CH4.pdf}
+\caption{\label{fig:s_pdrs_fields_ch4_const}Two-dimensional solutions for methane-air at $\chizz^{\mathrm{st}} = 22.1$~$\mathrm{[1/s]}$ with constant alignment, showing the normalized heat release rate, with the edges $\mdotl = 0$ of the burning window (solid) and the line $Z = \Zst$ (dotted). Left column, without alignment; middle and right columns, $a = +0.5$ and $a = -0.5$. Top row, $\mathcal{R} = 1$; bottom row, $\mathcal{R} = 10$. Red dashed: the inclination $\dd \gpv / \dd Z = \chizl / \chizz$, integrated from the edges without alignment at $\Zst$. Teal dotted: the zero of the source term without alignment with the cross-diffusion term $\chizl \, (\partial^{2} Y_{\mathrm{ref}} / \partial Z \, \partial \gpv) / (\partial Y_{\mathrm{ref}} / \partial \gpv)$ of the reference added.}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_fields_tanh_CH4.pdf}
+\caption{\label{fig:s_pdrs_fields_ch4_tanh}Two-dimensional solutions for methane-air at $\chizz^{\mathrm{st}} = 22.1$~$\mathrm{[1/s]}$ with the $\tanh$ alignment model, showing the normalized heat release rate, with the edges $\mdotl = 0$ of the burning window (solid) and the line $Z = \Zst$ (dotted). Left column, without alignment; middle and right columns, $s = +1$ and $s = -1$. Top row, $\mathcal{R} = 1$; bottom row, $\mathcal{R} = 10$. Red dashed: the inclination $\dd \gpv / \dd Z = \chizl / \chizz$, integrated from the edges without alignment at $\Zst$. Teal dotted: the zero of the source term without alignment with the cross-diffusion term $\chizl \, (\partial^{2} Y_{\mathrm{ref}} / \partial Z \, \partial \gpv) / (\partial Y_{\mathrm{ref}} / \partial \gpv)$ of the reference added.}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_edges_H2_dil.pdf}
+\caption{\label{fig:s_pdrs_edges_dil}Displacement by alignment of the lower, extinction-side edge (top row) and of the upper edge (bottom row) of the burning window from their positions without alignment, against $Z$, for the diluted hydrogen at $\chizz^{\mathrm{st}} = 500$~$\mathrm{[1/s]}$, with constant $a = \pm 0.5$ and the $\tanh$ model with $s = \pm 1$, at $\mathcal{R} = 1$ and $3$. Blue, $a > 0$ ($s > 0$); red, $a < 0$ ($s < 0$). Symbols: the computed edges. Dashed: the inclination $\dd \gpv / \dd Z = \chizl / \chizz$, integrated from the edges without alignment at $\Zst$. Solid: the edges given by the source term without alignment with the cross-diffusion term of the reference added. Dotted: $Z = \Zst$.}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_edges_H2_055.pdf}
+\caption{\label{fig:s_pdrs_edges_z055}Displacement by alignment of the edges of the burning window, as in Fig.~\ref{fig:s_pdrs_edges_dil}, for the hydrogen with $\Zst = 0.055$ at $\chizz^{\mathrm{st}} = 426$~$\mathrm{[1/s]}$, with constant $a = \pm 0.5$ and the $\tanh$ model with $s = \pm 1$, at $\mathcal{R} = 1$ and $10$.}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_edges_CH4.pdf}
+\caption{\label{fig:s_pdrs_edges_ch4}Displacement by alignment of the edges of the burning window, as in Fig.~\ref{fig:s_pdrs_edges_dil}, for methane-air at $\chizz^{\mathrm{st}} = 22.1$~$\mathrm{[1/s]}$, with constant $a = \pm 0.5$ and the $\tanh$ model with $s = \pm 1$, at $\mathcal{R} = 1$ and $10$. With constant $a$ at $\mathcal{R} = 10$, there is no lower edge at $\Zst$. With $a = +0.5$, the window merges with a burning band at lower $\gpv$, and with $a = -0.5$, there is no window on the column at $\Zst$, so that the red points in the bottom panel of that column are the upper edge of the band below.}
+\end{figure}
+
+Each species field with alignment was also fitted by the field without alignment displaced in $\gpv$ by an amount linear in $Z - \Zst$, and the slope $\dd \gpv / \dd Z$ of that displacement measures the inclination of the field. The $\mathrm{OH}$ and $\mathrm{H}$ fields incline the predicted way, by a fraction of $\chizl / \chizz$ (Table~\ref{tab:s_p2}), while the temperature field hardly inclines (a fitted slope of at most $0.28$ in magnitude) and the reference variable cannot incline.
+
+\begin{table}[!tbp]
+\centering
+\begin{threeparttable}
+\caption{\label{tab:s_p2}Inclination of the edges of the burning window and of the $\mathrm{OH}$ and $\mathrm{H}$ fields with alignment, compared with the predicted inclination $\chizl / \chizz$. The counts are numbers of fitted slopes. The cross-diffusion share is the part of the upper-edge slope given by the cross-diffusion term of the reference variable, and the percentages in parentheses give the inclination of the $\mathrm{OH}$ and $\mathrm{H}$ fields as a fraction of $\chizl / \chizz$.}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lccc}
+\hline
+ & Diluted $\mathrm{H_2}$ & $\mathrm{H_2}$, $\Zst = 0.055$ & $\mathrm{CH_4}$/air\\
+ & $\mathcal{R} = 1$, $3$ & $\mathcal{R} = 1$, $10$ & $\mathcal{R} = 1$, $10$\\
+\hline
+Lower edge, predicted sign & 12 of 16 & 11 of 11 & 5 of 6\\
+Upper edge, against prediction & 16 of 16 & 14 of 14 & 14 of 15\\
+Upper edge, cross-diffusion share & $74$--$126\%$ & $43$--$117\%$ & $48$--$113\%$ (14 of 16)\\
+$\mathrm{OH}$ and $\mathrm{H}$, lean side, predicted sign & 16 of 16 ($8$--$28\%$) & 16 of 16 ($14$--$44\%$) & 16 of 16 ($9$--$39\%$)\\
+$\mathrm{OH}$ and $\mathrm{H}$, rich side, predicted sign & 16 of 16 ($18$--$73\%$) & 7 of 16 & 16 of 16 ($1$--$58\%$)\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.76\textwidth]{Manifold_Asymptotics_Chevron.pdf}
+\caption{\label{fig:s_chevron}Chevron geometry of the $\tanh$ alignment model. Left: schematic. Right: the diluted hydrogen at $\chizz^{\mathrm{st}} = 500$~$\mathrm{[1/s]}$, $\mathcal{R} = 1$, and $s = +1$, with the edges $\mdotl = 0$ of the burning window (solid, with symbols) and of the solution without alignment (dotted), and the predicted inclination $\dd \gpv / \dd Z = \chizl / \chizz$ integrated from the edges without alignment at $\Zst$ (red dashed). The lower edge follows the predicted chevron near $\Zst$; the upper edge is displaced the other way by the cross-diffusion term of the reference variable.}
+\end{figure}
+
+\subsection{Sensitivity to alignment (Predictions 5, 5b, and 5c)}
+
+Table~\ref{tab:s_p5} gives the largest change of temperature and of the $\mathrm{OH}$ and $\mathrm{H}$ mass fractions produced by alignment, relative to the maximum of each without alignment. Radicals respond $2.6$--$48$ times more than temperature, most for the near-symmetric diluted hydrogen, the system of the $4\%$ and $50\%$ quoted in the paper from \cite[Fig.~18]{NOVOSELOV2021_1}. Table~\ref{tab:s_p5bc} gives the shift of the edges at $\Zst$ at $\mathcal{R} = 1$, and Fig.~\ref{fig:s_pdrs_p5} shows the shift at both values of $\mathcal{R}$. With constant $a$, the extinction-side edge moves $11$ and $33$ times less for the diluted hydrogen than for the hydrogen with $\Zst = 0.055$, and for $\gamma = 0.89$ the shift reverses with the sign of $a$ to within $24\%$ (hydrogen) and $28\%$ (methane) in magnitude. The upper edge moves at both values of $\gamma$, through the cross-diffusion term of the reference variable, which is absent from the inner problem of the paper. With the $\tanh$ model, which has no alignment at $\Zst$, the lower edge of the hydrogen systems moves by $0.007$--$0.011$, odd in $s$ and of the same size at both values of $\gamma$, which is a response carried in from the aligned regions on either side rather than the advection of the paper.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_P5_edge_shift.pdf}
+\caption{\label{fig:s_pdrs_p5}Shift in $\gpv$ of the edges of the burning window at $\Zst$ produced by alignment, at $\mathcal{R} = 1$ (left) and $\mathcal{R} = 10$ (right; $3$ for the diluted hydrogen), for constant $a = \pm 0.5$ and the $\tanh$ model with $s = \pm 1$. Blue, the hydrogen with $\Zst = 0.055$ ($\gamma = 0.89$); red, the diluted hydrogen ($\gamma = 0.011$); teal, methane-air ($\gamma = 0.89$). Filled circles, the lower (extinction-side) edge; filled squares, the upper edge; open symbols, the same edges given by the source term without alignment with the cross-diffusion term of the reference added. With constant $a$, the extinction-side edge moves much less at $\gamma = 0.011$ than at $\gamma = 0.89$, where the shift reverses with the sign of $a$.}
+\end{figure}
+
+\begin{table}[!bp]  % at the bottom of a text page
+\centering
+\begin{threeparttable}
+\caption{\label{tab:s_p5}Largest change produced by alignment, relative to the maximum without alignment.}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llccc}
+\hline
+System & Alignment & $T$ [$\%$] & $\mathrm{OH}$ [$\%$] & $\mathrm{H}$ [$\%$]\\
+\hline
+Diluted $\mathrm{H_2}$ & constant $a$ & $0.3$--$0.6$ & $11$--$19$ & $7$--$13$\\
+ & $\tanh$ & $0.4$--$0.6$ & $7$--$18$ & $8$--$14$\\
+$\mathrm{H_2}$, $\Zst = 0.055$ & constant $a$ & $1.4$--$1.9$ & $4.2$--$9.0$ & $10$--$18$\\
+ & $\tanh$ & $1.7$--$3.1$ & $5$--$10$ & $13$--$33$\\
+$\mathrm{CH_4}$/air & constant $a$ & $0.6$--$1.5$ & $4$--$12$ & $7$--$24$\\
+ & $\tanh$ & $0.8$--$2.1$ & $3.2$--$9.9$ & $6$--$22$\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[!bp]  % at the bottom of a text page
+\centering
+\begin{threeparttable}
+\caption{\label{tab:s_p5bc}Shift in $\gpv$ of the edges of the burning window at $\Zst$ produced by alignment at $\mathcal{R} = 1$.}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lccccc}
+\hline
+System & Edge & $a = +0.5$ & $a = -0.5$ & $\tanh$, $s = +1$ & $\tanh$, $s = -1$\\
+\hline
+Diluted $\mathrm{H_2}$ ($\gamma = 0.011$) & lower & $+0.004$ & $-0.001$ & $-0.008$ & $+0.011$\\
+ & upper & $+0.009$ & $-0.010$ & $-0.001$ & $-0.000$\\
+$\mathrm{H_2}$, $\Zst = 0.055$ ($\gamma = 0.89$) & lower & $-0.049$ & $+0.039$ & $-0.007$ & $+0.007$\\
+ & upper & $+0.004$ & $-0.011$ & $-0.003$ & $+0.002$\\
+$\mathrm{CH_4}$/air ($\gamma = 0.89$) & lower & $-0.016$ & $+0.021$ & $+0.000$ & $-0.000$\\
+ & upper & $+0.003$ & $-0.004$ & $-0.000$ & $+0.000$\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\subsection{The premixed limit (Prediction 4)}
+
+The one-dimensional manifold equation in $\gpv$ (\texttt{maniL}) was solved at $\Zst$ for the diluted hydrogen with the linear reference, the case of the premixed limit analyzed in the paper (Table~\ref{tab:s_p4} and Fig.~\ref{fig:s_pdrs_p4}). The peak of $\mdotl$ does not grow as $\sqrt{\chill}$. The peak is nearly constant while chemistry dominates, falls between $\chill = 10^{3}$ and $3 \times 10^{4}$~$\mathrm{[1/s]}$, and then rises toward the value of the state in which every scalar is linear in $\gpv$, computed separately, which is the saturation predicted in the paper. The peak lies at $\gpv = 0.68$--$0.72$ at both ends of the sweep. With one reactant in excess, the rate near the burned end carries $\nu \exp(-\nu)$, $\nu = \beta(1 - \gpv)$, and peaks at $\gpv = 1 - 1 / \beta$. At $\Zst$, both reactants are depleted together, the rate carries $\nu^{2} \exp(-\nu)$, and the peak moves to $\gpv = 1 - 2 / \beta = 0.67$ for the $\beta = 6.15$ of Section~\ref{sec:s_beta}, close to the computed value.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.93\textwidth]{PDRs_P4_maniL.pdf}
+\par\vspace{1mm}
+\caption{\label{fig:s_pdrs_p4}The premixed limit, from one-dimensional solutions in $\gpv$ at $\Zst$ (\texttt{maniL}) for the diluted hydrogen with the linear reference, for $\chill = 1$ to $10^{6}$~$\mathrm{[1/s]}$. Left: profiles of $\mdotl / \rho$, darker for larger $\chill$. Middle: their peak value. Right: the location of the peak in $\gpv$. Red dashed: the state in which every scalar is linear in $\gpv$. Right, black line: $1 - 2 / \beta$ for $\beta = 6.15$, with the range $\beta = 4.2$--$7.8$ shaded.}
+\end{figure}
+
+\begin{table}[!tbp]
+\centering
+\begin{threeparttable}
+\caption{\label{tab:s_p4}Peak of $\mdotl / \rho$ at $\Zst$ for the diluted hydrogen in the premixed limit, and the location of the peak.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r S[table-format=4.0] S[table-format=1.3]}
+\hline
+\multicolumn{1}{c}{$\chill$ [$\mathrm{1/s}$]} & {Peak $\mdotl / \rho$ [$\mathrm{1/s}$]} & {$\gpv$ of the peak [$-$]}\\
+\hline
+$1$ & 6543 & 0.72\\
+$10$ & 6770 & 0.715\\
+$10^{2}$ & 7380 & 0.705\\
+$10^{3}$ & 7258 & 0.68\\
+$3 \times 10^{3}$ & 4072 & 0.705\\
+$10^{4}$ & 179 & 0.72\\
+$3 \times 10^{4}$ & 82 & 0.815\\
+$10^{5}$ & 149 & 0.80\\
+$10^{6}$ & 330 & 0.72\\
+linear state & 399 & 0.70\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+%%=====================================================================
+\section{The Zel'dovich number of the diluted hydrogen\label{sec:s_beta}}
+%%=====================================================================
+
+The S-curve of the one-dimensional manifold equations, computed with \texttt{PDRs} for the diluted hydrogen with the mechanism of Section~\ref{sec:s_pdrs}, gives an estimate of $\beta$ from the mechanism itself. At the last burning solution before extinction, $\chizz^{\mathrm{st}} = 1201$~$\mathrm{[1/s]}$, the temperature at $\Zst$ is $1145$~$\mathrm{[K]}$, $520$~$\mathrm{[K]}$ below the adiabatic temperature of complete combustion, $T_{\mathrm{st}} = 1665$~$\mathrm{[K]}$, with $\Delta T = 1365$~$\mathrm{[K]}$. Inside the reaction layer, $T = T_{\mathrm{st}} - (\Delta T / \beta) \, h$, so with $h_E(0) = 2.3423$ at the turning point of the symmetric layer problem,
+\begin{equation}
+\beta = \frac{\Delta T \, h_E(0)}{520 ~ \mathrm{[K]}} = 6.15 \;, \qquad \betaL = 12.3 \;,
+\end{equation}
+and $T_{\mathrm{act}} = \beta T_{\mathrm{st}}^{2} / \Delta T = 1.25 \times 10^{4}$~$\mathrm{[K]}$. The full widths at half maximum of the heat-release and fuel-consumption profiles of the same solution, $0.369$ and $0.260$ in $Z$, set against the full width $3.875$ in $\xi$ of the inner reaction rate $\hat{\mathrm{Da}}(h^{2} - \xi^{2}) \exp(-h)$ at the turning point, give $\betaL = 10.5$ and $14.9$.
+
+These estimates carry the $\mathcal{O}(\beta^{-1})$ error of one-step theory, about $16\%$ at $\beta \approx 6$ (Table~\ref{tab:s_beta}). The deficit is $31\%$ of $T_{\mathrm{st}}$, and read through the full Arrhenius factor $\exp(-T_{\mathrm{act}} / T)$ rather than the linearized form, the deficit gives $\betaL = 8.5$. With $\hat{\mathrm{Da}} \propto 1 / \chizz^{\mathrm{st}}$ along the burning branch, the deficit estimate falls from $12.3$ at the turning point to $10.2$ at $\chizz^{\mathrm{st}} = 1000$~$\mathrm{[1/s]}$, where one-step theory would keep the estimate fixed. The widths change by up to $10\%$ with the normalization of the rates (per volume, per mass, or per mass and $\chizz$), which differ from each other by $42\%$ where one-step chemistry has a single rate. The paper uses $\betaL = 12.3$, with the range $8.5$--$15.7$ of these estimates, that is $\beta = 4.2$--$7.8$.
+
+For the hydrogen with $\Zst = 0.055$, which has the same chemistry, the activation temperature of the diluted hydrogen gives $\beta = 4.4$ and $\betaL = 42$ ($29$--$54$); this only places the computations for this flame in the regime map of the paper. The extinction of this flame does not fit the near-equilibrium layer. With $h_E(0) = 19.40$ at $\gamma = 0.9$, the computed deficit at $\Zst$, $1216$~$\mathrm{[K]}$, would require $\beta = 35$, while at $\beta = 4.4$ the layer would put the deficit at $9532$~$\mathrm{[K]}$. At $\gamma \approx 0.9$, this extinction is therefore not governed by the near-equilibrium regime, which the paper leaves open.
+
+\begin{table}[!tbp]
+\centering
+\begin{threeparttable}
+\caption{\label{tab:s_beta}Estimates of the layer Zel'dovich number of the diluted hydrogen from the one-dimensional S-curve; $\beta = 2 \Zst(1 - \Zst) \, \betaL = 0.49994 \, \betaL$. The widths are of the rates per volume, per mass, and per mass and $\chizz$.}
+\footnotesize
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{lc}
+\hline
+Estimate & $\betaL$ [$-$]\\
+\hline
+Temperature deficit at $\Zst$, turning point & 12.30\\
+Same, full Arrhenius factor & 8.46\\
+Deficit along the burning branch, $\chizz^{\mathrm{st}} = 1000$--$1201$~$\mathrm{[1/s]}$ & $10.23$--$12.30$\\
+Width of the heat release & 10.51, 11.52, 9.79\\
+Width of the $\mathrm{H_2}$ consumption & 14.93, 15.69, 14.43\\
+\hline
+Range used & $8.5$--$15.7$\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+%%=====================================================================
+\section{The zero mode of the asymmetric layer problem\label{sec:s_mode}}
+%%=====================================================================
+
+The layer problem was converged in both domain length and grid spacing. At $\gamma = 0.9$, the computed $\hat{\mathrm{Da}}$ is identical to six significant figures for rich-side extents of $80$, $120$, and $200$ in $\xi$, and between grid spacings of $0.08$ and $0.02$.
+
+Figure~\ref{fig:s_coeffs} plots the normal-form coefficients tabulated in the paper across the full range of the asymmetry parameter. The quadratic coefficient falls by nearly three decades while the forcing coefficient passes through a minimum near $\gamma \approx 0.4$, well past the $\gamma \approx 0.2$ maximum of the extinction Damk\"ohler number.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[scale=0.74]{Manifold_Asymptotics_coefficients_compact.pdf}
+\par\vspace{1mm}
+\caption{\label{fig:s_coeffs}Normal-form coefficients of the amplitude equation of the paper against the asymmetry parameter, with $|\mu|$ as circles on the left axis and $\alpha$ as squares on the right axis.}
+\end{figure}
+
+The zero mode of the asymmetric reaction-layer problem was obtained from the branch tangent, the derivative $\partial h / \partial h(0)$ of the solution along the branch at the turning point. Two other methods fail in part of the range of $\gamma$. Forward marching $\varphi'' = \hat{\mathrm{Da}}_E \, G'(h_E) \, \varphi$ is stable only on a short domain; over the $150$ units in $\xi$ needed at large $\gamma$, the growing solution reaches $10^{16}$. Inverse iteration on the tridiagonal block of the Jacobian removes that problem, but with Neumann conditions at both ends the near-constant mode of the discrete Laplacian has an eigenvalue that scales inversely with the domain length, which competes with the exact zero of the turning point. On a long domain, inverse iteration therefore selects the wrong vector wherever the zero mode is not sharply localized, giving a contrast $\mathcal{C} = -0.18$ at $\gamma = 0$, where symmetry requires zero, and the wrong sign at $\gamma = 0.1$, while remaining correct at $\gamma = 0.9$, where the mode decays to a negligible amplitude on the rich side, so that no other mode competes with it. The branch tangent has no such failure, costs two extra solutions, reproduces short-domain forward marching to $0.4\%$ in $\alpha$ and $3\%$ in $\mu$, and returns $\mathcal{C} = 0$ at $\gamma = 0$ to machine precision.
+
+%%=====================================================================
+\section{Condition number of the diffusion tensor\label{sec:s_cond}}
+%%=====================================================================
+
+Table~\ref{tab:s_cond} evaluates the condition number of the coefficient matrix $\mathbb{A}$ of the principal part of the manifold equations for the parameters of \cite{NOVOSELOV2021_1}. Since $\mathbb{A}$ is symmetric, with positive eigenvalues for $|a| < 1$, the condition number is the ratio of the larger to the smaller eigenvalue,
+\begin{equation}
+\mathbb{A} = \frac{1}{2} \begin{bmatrix} \chizz & \chizl \\ \chizl & \chill \end{bmatrix} \; , \qquad
+\mathrm{cond}(\mathbb{A}) = \frac{\chizz + \chill + \sqrt{(\chizz - \chill)^{2} + 4 \chizl^{2}}}{\chizz + \chill - \sqrt{(\chizz - \chill)^{2} + 4 \chizl^{2}}} \;.
+\end{equation}
+The dissipation rates follow the counterflow profile $\exp(-2[\mathrm{erfc}^{-1}(2 Z)]^{2})$, scaled to $\chizz^{\mathrm{st}}$ and $\chill^{\mathrm{ref}}$ at $\Zst$, and the cross-dissipation rate is $\chizl = a \sqrt{\chizz \chill}$, with the $\tanh$ alignment model of \cite{NOVOSELOV2021_1}, $a = s \, \tanh(2 (\Zst - Z) / [\Zst (1 - \Zst)])$. When $1 - a^{2}$ is small, the smaller eigenvalue is close to $\det \mathbb{A} / \mathrm{tr} \, \mathbb{A}$, and $\mathrm{cond}(\mathbb{A}) \approx (\chizz + \chill)^{2} / [\chizz \chill (1 - a^{2})]$, which is $12.1 / (1 - a^{2})$ here, since $\chill / \chizz = 10$ at each $Z$. At stoichiometric, the tensor is well conditioned, but by $Z = 0.02$ the condition number has grown by nearly three orders of magnitude, driven almost entirely by $1 - a^{2}$ collapsing rather than by the vanishing of the dissipation rates themselves.
+
+\begin{table}[!tbp]
+\centering
+\begin{threeparttable}
+\caption{\label{tab:s_cond}Condition number of the diffusion tensor $\mathbb{A}$ at $\gpv = 1 / 2$ for the states in~\cite{NOVOSELOV2021_1}, with $\chizz^{\mathrm{st}} = 10^{3}$~$\mathrm{[1/s]}$, $\chill^{\mathrm{ref}} = 10^{4}$~$\mathrm{[1/s]}$, $s = 1$, and $\Zst = 1 / 2$.}
+\footnotesize
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{lcccc}
+\hline
+$Z$ [$-$] & $\chizz$ [$\mathrm{1/s}$] & $\chill$ [$\mathrm{1/s}$] & $1 - a^{2}$ [$-$] & $\mathrm{cond}(\mathbb{A})$ [$-$]\\
+\hline
+0.50 & $1.00 \times 10^{3}$ & $1.00 \times 10^{4}$ & 1.000 & $1.0 \times 10^{1}$\\
+0.30 & $7.60 \times 10^{2}$ & $7.60 \times 10^{3}$ & 0.151 & $7.8 \times 10^{1}$\\
+0.10 & $1.94 \times 10^{2}$ & $1.94 \times 10^{3}$ & 0.0066 & $1.8 \times 10^{3}$\\
+0.02 & $1.47 \times 10^{1}$ & $1.47 \times 10^{2}$ & 0.0018 & $6.5 \times 10^{3}$\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+%%=====================================================================
+\section{Additional figures\label{sec:s_figs}}
+%%=====================================================================
+
+The two figures below belong to the analysis of the paper but are described there only in words. Figure~\ref{fig:s_generic} is a schematic of the S-curve on the two-dimensional manifold and of the effects derived for that S-curve, and Fig.~\ref{fig:s_linan} compares the S-curve of the symmetric reaction-layer problem with Li\~n\'an's correlation.
+
+% the last two figures stay off a float page of their own, so that the references follow them on the same page
+\begin{figure}[!hbp]  % below the text of this section
+\centering
+\includegraphics[scale=0.73]{Manifold_Asymptotics_S_Curve_generic.pdf}
+\par\vspace{1mm}
+\caption{\label{fig:s_generic}Combustion S-curve on the two-dimensional manifold, schematic. The one-dimensional response (black) has sharp extinction and ignition turning points separating the burning, unstable, and extinguished branches. The first-order advection term translates the extinction and ignition boundaries (blue), in either direction according to the sign of $a \mathcal{C}$; the displacement is in $\gpv$, drawn here as the equivalent shift in $\hat{\mathrm{Da}}$ through $\hat{\mathrm{Da}} - \hat{\mathrm{Da}}_E \approx -\sigma(\gpv - \gpv_c)$. Diffusion in $\gpv$ regularizes the turning point into a continuous transition and extends burning past the one-dimensional limit (red). At very large $\chill$, the curve is smoothed out, toward the premixed limit. Inset: the zero mode $\varphi(\xi)$ across the reaction layer. The far-field value $\varphi_\infty$ is not zero, so the extinction perturbation is delocalized, which allows diffusion in $\gpv$ to regularize the turning point.}
+\end{figure}
+
+\begin{figure}[!htb]  % kept off float pages, so that it shares the last page with the references
+\centering
+\includegraphics[scale=0.74]{Manifold_Asymptotics_S_Curve_gamma_0.pdf}
+\par\vspace{1mm}
+\caption{\label{fig:s_linan}S-curve of the symmetric reaction-layer problem ($\gamma = 0$), showing the reactant leakage $h(0)$ against the reduced Damk\"ohler number $\hat{\mathrm{Da}}$. The vertical axis is inverted so that strongly burning, low-leakage states are at the top. The minimum in $\hat{\mathrm{Da}}$ is the extinction turning point; the computed curve is compared with Li\~n\'an's correlation.}
+\end{figure}
+
+\FloatBarrier
+% -------------------------------------------------------------------- %
+\footnotesize
+\baselineskip 10pt
+
+\bibliographystyle{cnf-num}
+\bibliography{walker-cnf-manifold-asymptotics}
+
+\end{document}

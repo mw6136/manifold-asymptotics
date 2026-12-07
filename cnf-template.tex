@@ -1,0 +1,736 @@
+\documentclass[times,twocolumn,final]{elsarticle}
+
+%% Stylefile to load CNF template
+\usepackage{cnf}
+
+%\usepackage{framed,multirow}   % removed: unused
+\usepackage{amssymb}
+\usepackage{amsmath}
+%\usepackage{latexsym}          % removed: unused
+\usepackage{graphicx}
+\graphicspath{{figures/}}  % figure PDFs, built from their TikZ sources by figures/make_figures.py
+%\usepackage{url}               % removed: superseded by hyperref
+\usepackage{xcolor}
+\definecolor{newcolor}{rgb}{.8,.349,.1}
+\usepackage{hyperref}
+\usepackage[switch,pagewise]{lineno}
+
+\usepackage{stmaryrd}
+\usepackage{mathtools}
+
+%% Force caption label and text onto the same line
+\usepackage[labelsep=colon]{caption}
+
+
+%%=====================================================================
+%% Nomenclature follows Mueller, Combust. Flame 214 (2020) 287-305.
+%% The generalized progress variable is \Lambda.
+%%=====================================================================
+\newcommand{\gpv}{\Lambda}
+\newcommand{\Aamp}{\mathcal{A}}
+\newcommand{\chizz}{\chi_{ZZ}}
+\newcommand{\chizl}{\chi_{Z\gpv}}
+\newcommand{\chill}{\chi_{\gpv\gpv}}
+\newcommand{\mdotl}{\dot{m}_{\gpv}}
+\newcommand{\mdotk}{\dot{m}_{k}}
+\newcommand{\Zst}{Z_{\mathrm{st}}}
+\newcommand{\betaL}{\beta_{L}}
+\newcommand{\dd}{\mathrm{d}}
+
+\journal{Combustion and Flame}
+
+\usepackage{threeparttable}  % table captions as wide as their tables
+\begin{document}
+
+\verso{Walker et al.}
+
+\begin{frontmatter}
+
+\title{Activation-energy asymptotics of the two-dimensional manifold equations for multi-modal turbulent combustion}
+
+\author[1]{Michael D. \snm{Walker}\,\corref{cor1}}
+\cortext[cor1]{Corresponding author: Engineering Quadrangle, 41 Olden Street, Princeton, NJ 08544.}
+\emailauthor{michael.walker@princeton.edu}{Michael D. Walker}
+    
+\author[1]{Michael E. \snm{Mueller}\,}
+
+\address[1]{Department of Mechanical and Aerospace Engineering, Princeton University, Princeton, NJ 08544, United States}
+
+\begin{abstract} % 100-300 words
+Two-dimensional manifold equations for multi-modal turbulent combustion (Mueller, 2020; Novoselov et al., 2021) describe complex flame structures through three scalar dissipation rates, but their mathematical properties have previously been characterized only phenomenologically. This work analyzes these equations in the limit of large Zel'dovich number to determine how the generalized progress-variable dissipation rate, $\chill$, and the cross-dissipation rate, $\chizl$, modify the reaction-layer structure. Li\~n\'an's diffusion-flame regime is recovered as the asymptotically nonpremixed limit, and three principal results follow. First, introducing a layer Zel'dovich number $\betaL = \beta / [2 \Zst(1 - \Zst)]$, the inner operator completes the square exactly, demonstrating that $\chizl$ reorients the reaction layer along $\dd \gpv / \dd Z = \chizl / \chizz$ rather than introducing an independent balance. Second, the zero mode at the extinction turning point of the S-curve is delocalized. For asymmetric hydrocarbon flames, this delocalization stays nearly constant on the lean side while decaying exponentially on the rich side. The extinction limit is regularized by progress-variable diffusion acting over the lean span of the manifold; the controlling group is $\chill / (\betaL \, \chizz)$. Third, the turning point reduction is of first-Painlev\'e type, predicting that burning persists past the one-dimensional extinction limit over a range in $\gpv$ scaling as $\chill^{2/5}$. This reduction also predicts an advective displacement of the burning limit due to flame asymmetry, shifting the transition window by tens of percent in opposite directions on the lean and rich sides. Finally, treating the premixed limit source term as a freely propagating eigenvalue $\mdotl \propto \sqrt{\, \chill}$ is shown to be incorrect; the source term is algebraically constrained, peaking at $\gpv = 1 - 1 / \beta$ ($1 - 2 / \beta$ at stoichiometric) and saturating at large $\chill$. Two-dimensional manifold solutions for hydrogen and methane flames confirm the extension of burning by progress-variable dissipation, the inclination of the extinction-side edge of the burning window and of the radical fields, and the saturation of the premixed-limit source term.
+% Two-dimensional manifold equations in mixture fraction and a generalized progress variable describe multi-modal combustion through three scalar dissipation rates, but the structure of their solutions has been characterized only phenomenologically. This work analyzes the equations in the limit of large activation energy. The second-order operator is shown to be uniformly elliptic for any realizable scalar field, degenerating to parabolic exactly when the mixture fraction and progress variable gradients align; hyperbolicity is unreachable, so a positive discriminant in a computation diagnoses mutually inconsistent dissipation-rate closures rather than a physical regime. Introducing a layer Zel'dovich number $\betaL = \beta/[2\Zst(1-\Zst)]$, the inner operator completes the square exactly, showing that the cross-dissipation rate inclines the reaction layer along $\chizl/\chizz$ rather than introducing an independent balance. Two distinguished limits follow: an outer balance when the two dissipation rates are comparable, and a reaction-layer balance when their ratio reaches $\betaL^{\, 2}$. The asymptotically nonpremixed limit recovers Li\~n\'an's diffusion-flame regime, whose extinction turning point is reproduced numerically to within 0.8\% of the established correlation across the full range of flame asymmetry. The zero mode at that turning point is delocalized, so progress-variable diffusion regularizes this extinction limit over the manifold rather than within the layer alone; the reduction is of first-Painlev\'e type and predicts that burning persists past the one-dimensional extinction limit over a range in progress variable scaling as the $2/5$-power of the progress-variable dissipation rate. The asymmetry parameter is shown to be fixed by stoichiometry, vanishing for the diluted hydrogen systems on which the model has been demonstrated and approaching unity for ordinary fuels. For such a fuel the same reduction displaces the burning window in progress variable by tens of percent, anti-symmetrically in sign about stoichiometric, an effect that is absent from every published solution because the diluted systems on which the model has been exercised are symmetric.
+
+% The two-dimensional manifold equations of Mueller (\emph{Combust.\ Flame} \textbf{214} (2020) 287--305), with the nonlinear reference of Novoselov, Perry \& Mueller (\emph{Combust.\ Flame} \textbf{231} (2021) 111475), are analyzed in the limit of large Zel'dovich number. The analysis identifies the reaction-layer structure on the manifold, recovers Li\~n\'an's diffusion-flame regime as the asymptotically nonpremixed limit, and determines how the generalized progress-variable dissipation rate $\chill$ and the cross-dissipation rate $\chizl$ modify it. Three results follow. First, the inner operator completes the square exactly, so $\chizl$ \emph{reorients} the reaction layer along $\dd\gpv/\dd Z = \chizl/\chizz$ rather than introducing a new balance. Second, the zero mode at the extinction turning point of the S-curve is delocalized: for a symmetric flame it approaches a non-zero constant on both sides, and for an asymmetric hydrocarbon flame it stays nearly constant on the lean side while decaying exponentially to zero on the rich side, so the delocalization becomes one-sided but is not lost. As a result, this extinction limit is regularized by progress-variable diffusion acting over the lean span of the manifold; the controlling group is $\hat{\Pi} = \chill/(\betaL \, \chizz)$. Third, the turning point reduction is of \href{https://en.wikipedia.org/wiki/Painlev%C3%A9_transcendents}{Painlev\'e-I type}, predicting that burning persists past the one-dimensional extinction limit over a range in $\gpv$ scaling as $\chill^{2/5}$; this exponent is confirmed by numerical solution of the reduced equation. This reduction further predicts an advective displacement of the burning limit due to flame asymmetry, amounting to $+34\%$ to $+38\%$ of the transition width on the rich side of stoichiometric and $-66\%$ to $-81\%$ on the lean side, provided the overall transition width remains sharp enough ($\ell < 1$) to sustain the boundary layer assumptions. For a real fuel the advection coefficient is itself of order unity, so the two sides are opposite in sign but not equal in magnitude. Estimating $\beta\approx5$--$10$ for the diluted hydrogen system used in both papers places the alignment study of \cite[Fig.~12]{MUELLER2020} at $\Pi\approx0.25$--$1.0$, i.e.\ at the layer-balance distinguished limit identified here. A natural reading of the premixed limit, treating $\mdotl$ as a flame-speed eigenvalue, which would give $\mdotl\propto\sqrt{ \, \chill}$, is shown to be incorrect. $\mdotl$ is algebraically constrained pointwise to the reference species, and the correct prediction is a peak at $\gpv = 1-1/\beta$ with saturation at large $\chill$.
+\end{abstract}
+
+\begin{keyword}
+\KWD Multi-modal combustion\sep Reduced-order manifolds\sep Activation-energy asymptotics \sep Scalar dissipation rates\sep Extinction
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+\section*{Novelty and significance statement} % 50-100 words
+This work establishes an analytical structure for two-dimensional combustion manifolds, whose equations have hitherto only been solved numerically and described qualitatively. By demonstrating that the governing equations are uniformly elliptic, it provides a strict realizability constraint for independently modeled scalar dissipation rates. The correct expansion parameter is identified, exceeding the conventional Zel'dovich number by a stoichiometric factor. The cross-dissipation rate acts geometrically, by reorienting the reaction layer, rather than by changing the reaction balance, revealing critical hydrocarbon ignition and extinction behaviors that are inherently not visible in symmetrically diluted validation frameworks. The extraction of a first-Painlevé transition on the manifold yields a predictive $2 / 5$-power scaling law for the extension of burning past one-dimensional extinction limits. These structural findings dictate necessary physical boundaries for subgrid-scale closure models and resolve misinterpretations of the premixed limit source term.
+
+%%=====================================================================
+\section{Introduction}
+\label{sec:intro}
+%%=====================================================================
+
+Turbulent combustion models divide broadly into those that make no assumption about the underlying combustion processes and those that constrain the thermochemical state to an assumed reduced-order manifold \cite{POPE2013}. The first class, including transported probability density function methods \cite{POPE1985} and the linear eddy model, is general but computationally expensive, with cost scaling with the number of chemical species. The second class, comprising ``flamelet''-like models \cite{PETERS1984,PETERS1988,VANOIJEN2016} and conditional moment closure \cite{KLIMENKO1999}, is efficient because cost scales with the number of manifold variables rather than the number of species, but has traditionally been restricted to a single asymptotic mode, either nonpremixed combustion parameterized by a mixture fraction $Z$ or premixed combustion parameterized by a progress variable.
+
+Within each single-mode framework, the reduction is mature. Nonpremixed combustion is parameterized by mixture fraction with the scalar dissipation rate $\chizz$ as the strain parameter \cite{PETERS1984}, extended to differential diffusion by Pitsch and Peters \cite{PITSCH1998} and to curvature by Xuan et al.\ \cite{XUAN2014}; premixed combustion is parameterized by a progress variable, with the progress-variable approach of Pierce and Moin \cite{PIERCE2004} widely adopted for large eddy simulation. Multiple mixture fractions have been used where more than two streams are present \cite{HASSE2005,Bonilla_thesis}. An alternative to enlarging the manifold is to switch between models according to a local error estimate, as in the Pareto-efficient framework of Wu et al.\ \cite{WU2015}; this trades cost against generality without removing the underlying restriction.
+
+Removing that restriction requires a manifold of at least two dimensions. Knudsen and Pitsch \cite{KNUDSEN2009} derived two-dimensional manifold equations over a mixture fraction and a conceptually defined flame index, using them to distinguish locally premixed from locally nonpremixed combustion rather than to describe genuinely multi-modal processes; no explicit transport equation for the flame index was attempted. Nguyen et al.\ \cite{NGUYEN2010}, building on Domingo et al.\ \cite{DOMINGO2008}, derived a related set over a conventional progress variable defined as a linear combination of species mass fractions, and developed a solver, but identified the nonpremixed limit incorrectly and left the domain shape inconvenient because the progress variable was not normalized. Normalization, as recommended by Bray et al.\ \cite{BRAY2005}, addresses the latter issue; formulations based on a normalized progress variable \cite{Sitte2017,SITTE2019} or a normalized sensible enthalpy \cite{KRONENBURG2004} have been developed within doubly conditional moment closure, as has the related uniform conditional state model \cite{HENDRA2019,BUSHE2018}; multiple mapping conditioning has likewise been formulated with two reference variables representing mixture fraction and normalized sensible enthalpy \cite{KRONENBURG2008}. Scholtissek et al.\ \cite{SCHOLTISSEK2020} pursued an orthogonal-coordinate formulation in which the progress-variable dependence on mixture fraction is removed from the second coordinate.
+
+Mueller \cite{MUELLER2020} resolved the outstanding inconsistencies by leaving the definition of the generalized progress variable $\gpv$ open, fixing $\gpv$ only through a choice of reference species and the functional dependence of that species on the manifold coordinates. The resulting equations accommodate differential diffusion without difficulty and encode the mode of combustion in three scalar dissipation rates, namely the mixture-fraction dissipation rate $\chizz$, the generalized progress-variable dissipation rate $\chill$, and the cross-dissipation rate $\chizl$. Novoselov et al.\ \cite{NOVOSELOV2021_1} subsequently exploited the freedom in the reference definition to make $\gpv$ spatially homogeneous in an asymptotically nonpremixed flame, so that both asymptotic modes appear as limits along the coordinate axes, and proposed closures for the three dissipation rates validated against a laminar coflow flame. The model has been applied in large eddy simulation of a lifted turbulent flame \cite{NOVOSELOV2021_2,Novoselov_thesis}, with in-situ adaptive manifolds \cite{LACEY2021,Pope1997} providing computational tractability, and the same manifold construction has been used for turbulent nonpremixed cool flames \cite{NOVOSELOV2019}, where the two combustion modes coexist by construction. The motivation for a manifold of fixed dimension is cost. Large eddy simulation of a practical combustor cannot afford a species-resolved chemistry \cite{Mueller2013}.
+
+The three dissipation rates are inputs that must themselves be closed, and this is where the present analysis applies most directly. The closures proposed in \cite{NOVOSELOV2021_1} are algebraic and were constructed one rate at a time; data-based closures for the conditional progress-variable dissipation rate have since been developed by Lacey et al.\ \cite{LACEY2024,Lacey_thesis}, and an algebraic bimodal closure admitting a movable interior zero has been proposed for the premixed limit \cite{WALKER2026_Manifold}. Nothing in a rate-by-rate construction enforces a relation among the three, and Section \ref{sec:type} shows that one is nevertheless required of any admissible set.
+
+What is missing is analytical structure. The solutions reported in \cite{MUELLER2020,NOVOSELOV2021_1} are characterized phenomenologically. Regions of positive and negative $\mdotl$ are described as ``qualitatively similar'' to the branches of the S-curve of nonpremixed combustion, and the influence of gradient alignment is described by analogy with the back- and front-supported stratified flames of Pires da Cruz et al.\ \cite{PIRESDACRUZ2000} and with edge- and triple-flame stabilization \cite{BUCKMASTER2002,CHUNG2007}. These are appropriate descriptions, but they are not derivations, and they leave three practical questions unanswered. 1. Over what range of dissipation rates is the combustion genuinely multi-modal? 2. What sets the sensitivity of the solutions to the cross-dissipation rate, which \cite{NOVOSELOV2021_1} found could not be neglected? 3. What is the structure of the ignition and extinction transitions the model is intended to capture?
+
+This work answers those questions by analyzing the manifold equations in the limit of large activation energy, the classical tool for reaction-layer structure in both nonpremixed \cite{LINAN1974,PETERS1983} and premixed \cite{Williams_book,Clavin2016} combustion, using matched asymptotic expansions and dominant balance \cite{BenderOrszag1999}. Section \ref{sec:scope} states the restrictions adopted. Section \ref{sec:eqns} reviews the equations and establishes their type. Section \ref{sec:layer} identifies the correct expansion parameter and the structure of the inner operator. Section \ref{sec:npm} recovers Li\~n\'an's problem and solves it across the full range of flame asymmetry. Section \ref{sec:fold} reduces the ignition and extinction transitions to a first-Painlev\'e transcendent. Section \ref{sec:premixed} treats the premixed limit. Sections \ref{sec:compare} and \ref{sec:regimes} compare the predictions with published solutions and relate them to existing regime analyses, and Section \ref{sec:validity} delimits the range over which each result applies.
+
+%%=====================================================================
+\section{Scope}
+\label{sec:scope}
+%%=====================================================================
+
+Four restrictions are adopted and are stated here rather than distributed through the derivation.
+
+Unity Lewis numbers are assumed throughout. This is a genuine restriction for the hydrogen systems considered in \cite{MUELLER2020,NOVOSELOV2021_1}, where the hydrogen Lewis number is approximately 0.3. Differential diffusion enters the manifold equations through the additional terms derived in \cite{MUELLER2020} and, more consequentially for the present analysis, through the Burke--Schumann slopes that define the expansion parameters of Section \ref{sec:layer}. A non-unity Lewis number displaces the peak temperature from stoichiometric and alters the two-sided slopes. The structural results are unaffected, as Section~\ref{sec:validity} describes; the numerical coefficients would require recomputation.
+
+Only the equilibrium manifold formulation obtained by coordinate transformation is treated, not the non-equilibrium formulation obtained by conditional filtering \cite{MUELLER2020}. The evolution term retained in Section \ref{sec:mdot} is the equilibrium-manifold remnant of the generalized Lagrangian derivative.
+
+The reaction-layer analysis uses a single irreversible reaction with large activation energy. Two parameters connect this one-step model to a detailed mechanism. The asymmetry parameter derived in Section \ref{sec:layer} is purely stoichiometric and transfers without ambiguity; the Zel'dovich number $\beta$ does not, and every numerical estimate below inherits a range from the effective activation temperature. For the diluted hydrogen, Section~\ref{sec:compare} narrows that range to $\beta = 4.2$--$7.8$ using the one-dimensional S-curve of the mechanism; for hydrocarbons, the Zel'dovich number remains the weakest quantitative link.
+
+Finally, the analysis addresses the near-equilibrium regime, one of the four that Li\~n\'an distinguishes for the counterflow reaction layer \cite{LINAN1974,Law_book}, and the one appropriate for extinction of an intensely burning flame. The applicability of this regime narrows as the asymmetry of Eq.~\eqref{eq:gammadef} approaches unity, which Sections \ref{sec:asym} and \ref{sec:validity} consider.
+
+%%=====================================================================
+\section{Manifold equations and their type}
+\label{sec:eqns}
+%%=====================================================================
+
+\subsection{Formulation}
+
+The mixture fraction $Z$ is defined as a conserved scalar, zero in the oxidizer stream and unity in the fuel stream. The generalized progress variable $\gpv$ is zero in unburned mixture and unity at thermodynamic equilibrium at the same mixture fraction. With $D$ the molecular diffusivity, the three scalar dissipation rates are
+{\footnotesize
+\begin{equation}
+\chizz \equiv 2 D \frac{\partial Z}{\partial x_j} \frac{\partial Z}{\partial x_j}, \;\;
+\chizl \equiv 2 D \frac{\partial Z}{\partial x_j} \frac{\partial \gpv}{\partial x_j}, \;\;
+\chill \equiv 2 D \frac{\partial \gpv}{\partial x_j} \frac{\partial \gpv}{\partial x_j},
+\label{eq:chidef}
+\end{equation}}and the closed equilibrium manifold equation for the species mass fractions $Y_k$ is
+\begin{equation}
+\mdotl \frac{\partial Y_k}{\partial \gpv}
+= \frac{\rho \chizz}{2} \frac{\partial^2 Y_k}{\partial Z^2}
++ \rho \chizl \frac{\partial^2 Y_k}{\partial Z \partial \gpv}
++ \frac{\rho \chill}{2} \frac{\partial^2 Y_k}{\partial \gpv^2}
++ \mdotk \;,
+\label{eq:manifold}
+\end{equation}
+where $\rho$ is the density, $\mdotk$ the chemical source term of species $k$, and $\mdotl$ the source term of the generalized progress variable, which is fixed by the choice of reference species through Eq.~\eqref{eq:mdotslaved} below. An analogous equation holds for the temperature \cite{MUELLER2020}. The nonlinear reference of \cite{NOVOSELOV2021_1} is adopted, under which the asymptotic modes of combustion are degeneracies along the coordinate axes, with $\chizz, \chizl \rightarrowtriangle 0$ for premixed combustion and $\chill, \chizl \rightarrowtriangle 0$ for nonpremixed combustion. With the linear reference, the nonpremixed limit is instead a degeneracy along an oblique direction and carries a total derivative in mixture fraction, which constrains both the analysis and the numerical solution.
+
+\subsection{Type and realizability}
+\label{sec:type}
+
+The principal part of Eq.~\eqref{eq:manifold} has coefficient matrix
+\begin{equation}
+\mathbb{A} = \frac{1}{2} \begin{bmatrix} \, \chizz & \chizl \\ \, \chizl & \chill \end{bmatrix} \,,
+\;
+\det \mathbb{A} = \frac{1}{4}\left( \chizz \cdot \chill - \chizl^{2} \right) \;.
+\label{eq:Amatrix}
+\end{equation}
+Substituting Eq.~\eqref{eq:chidef} and applying the Cauchy--Schwarz inequality to the inner product of the two gradients gives
+\begin{equation}
+\chizl^{2} \le \chizz \cdot \chill \;,
+\label{eq:CS}
+\end{equation}
+with equality if and only if the gradients are parallel or antiparallel. Therefore, $\det \mathbb{A} \ge 0$ always. Equation~\eqref{eq:manifold} is elliptic for every physically realizable scalar field, degenerating to parabolic exactly in the aligned limit, and hyperbolicity is unreachable. Introducing the alignment parameter
+\begin{equation}
+a \equiv \frac{\chizl}{\sqrt{\, \chizz \cdot \chill}} = \mathbf{n}_{Z,j} \, \mathbf{n}_{\gpv,j} \in [-1, 1] \;,
+\label{eq:adef}
+\end{equation}
+where $\mathbf{n}_{Z,j}$ and $\mathbf{n}_{\gpv,j}$ are the unit normals to the iso-surfaces of $Z$ and $\gpv$, and $\det \mathbb{A} = \chizz \cdot \chill(1 - a^{2}) / 4$.
+
+This is a constraint on closures rather than a statement about physical regimes. The three dissipation rates are frequently modeled independently, and any set violating Eq.~\eqref{eq:CS} is unrealizable and renders Eq.~\eqref{eq:manifold} ill-posed. In the alignment model of \cite{NOVOSELOV2021_1}, $a = s \tanh[2(\Zst - Z) / \delta_Z]$ with $\delta_Z \equiv \Zst(1 - \Zst)$; realizability requires $|s| \le 1$, a bound not stated there. Furthermore, at the recommended $s = 1$ with $\Zst = 1 / 2$ the argument of the hyperbolic tangent spans $[-4, 4]$, so $|a| \rightarrowtriangle 0.9993$ at the lean and rich edges and the model lies essentially on the degeneracy boundary.
+
+\subsection{Degeneracy at the stream boundaries}
+\label{sec:edge}
+
+The typical closure for the mixture-fraction dissipation rate, based on the analytical solution to a counterflow flame by Peters~\cite{Peters_book}, $\chizz \propto \exp(-2[\mathrm{erfc}^{-1}(2 Z)]^{2})$, degenerates at the stream boundaries. Writing $\eta = \mathrm{erfc}^{-1}(2 Z)$ and using the large-argument expansion $\mathrm{erfc}(\eta) \sim \exp({-\eta^{2}}) / (\eta \sqrt{\pi})$,
+\begin{equation}
+\chizz \sim 4 \pi Z^{2}\left[ \mathrm{erfc}^{-1}(2 Z) \right]^{2}
+\sim 4 \pi Z^{2} \ln(1 / Z) \;, \; Z \rightarrowtriangle 0^{+} \;,
+\label{eq:edge}
+\end{equation}
+so the diffusion coefficient vanishes quadratically to within a logarithm. The boundaries $Z = 0$ and $Z = 1$ are therefore degenerate in the sense of Fichera \cite{Fichera1956,Fichera1963}. At such a boundary the second-order operator exerts no control, and whether a stream value may be imposed is decided instead by the direction of the first-order flux. Equation~\eqref{eq:manifold} carries no explicit first-order term in mixture fraction, but writing the principal part in divergence form leaves the coefficient
+\begin{equation}
+-\frac{1}{2} \frac{\partial \chizz}{\partial Z} - \frac{\partial \chizl}{\partial \gpv} \;,
+\label{eq:fichera}
+\end{equation}
+which is the Fichera function on the inward normal at $Z = 0$. Where this flux points into the domain, a Dirichlet condition is admissible; where the flux points outward, the boundary value must be left to the interior solution. Since $\partial \chizz / \partial Z \rightarrowtriangle 0$ along with $\chizz$ itself, the sign is set by the cross term, so the admissible treatment of the stream boundaries follows from the alignment closure rather than from the mixture-fraction closure alone.
+
+Combined with the near-degeneracy of the alignment model noted above, this produces a compound degeneracy in the corners of the manifold domain. For the parameters of \cite{NOVOSELOV2021_1}, the tensor is well conditioned at stoichiometric, but by $Z = 0.02$ the condition number has grown by nearly three orders of magnitude, driven almost entirely by $1 - a^{2}$ collapsing rather than by the vanishing of the dissipation rates themselves (Supplementary material, Section~S4). This growth is a property of the validated closure and bears on the conditioning of any solver for Eq.~\eqref{eq:manifold}.
+
+%%=====================================================================
+\section{Reaction-layer structure}
+\label{sec:layer}
+%%=====================================================================
+
+\subsection{Chemistry and outer solution}
+
+Take a single irreversible reaction with an Arrhenius rate and define the conventional Zel'dovich number $\beta = T_{\mathrm{act}} \Delta T / T_{\mathrm{st}}^{2}$, where $\Delta T = T_{\mathrm{st}} - T_u$ and $T_{\mathrm{act}}$ is the activation temperature. As $\beta \rightarrowtriangle \infty$, the reaction is confined to a thin layer and the outer solution is the Burke--Schumann state \cite{Burke1928,Williams_book}, piecewise linear in $Z$ with a slope discontinuity at $\Zst$. Writing the one-sided slopes of the outer temperature as $a_L = \dd T^{\mathrm{BS}} / \dd Z|_{\Zst^{-}} > 0$ and $a_R < 0$, and setting $\bar a = (a_L + |a_R|) / 2$, both branches collapse onto a single expression,
+\begin{equation}
+T^{\mathrm{BS}} = T_{\mathrm{st}} - \frac{\bar a}{\betaL}\left( |\xi| - \gamma \xi \right) \;,
+\quad
+\gamma = \frac{a_L - |a_R|}{a_L + |a_R|} \;,
+\label{eq:gammadef}
+\end{equation}
+since $|\xi| = -\xi$ for $\xi < 0$. For equal stream temperatures, the factor $(T_{\mathrm{st}} - T_u)$ cancels and the asymmetry parameter reduces to
+\begin{equation}
+\gamma = 1 - 2 \Zst \;,
+\label{eq:gammaZst}
+\end{equation}
+recovering the classical form of Li\~n\'an's asymmetry parameter from the slope decomposition. Equation~\eqref{eq:gammaZst} is consequential. As Table~\ref{tab:gamma} shows, $\gamma$ is essentially zero for the nitrogen-diluted hydrogen of \cite{MUELLER2020,NOVOSELOV2021_1}, which was diluted specifically to place $\Zst$ at one half, but approaches unity for every ordinary fuel in air.
+
+\begin{table}[!t]
+\centering
+\begin{threeparttable}
+\caption{\label{tab:gamma}Asymmetry parameter from stoichiometry, Eq.~\eqref{eq:gammaZst}, the stoichiometric amplification $\betaL / \beta = 1 / [2 \Zst(1 - \Zst)]$ of the expansion parameter, and the resulting saturated asymmetry measure $\mathcal{C}$ of Section \ref{sec:npm}.}
+\fontsize{8pt}{10pt}\selectfont
+\begin{tabular}{lcccc}
+\hline
+\multicolumn{1}{l}{Fuel (in air)} & $\Zst$\,[$-$] & $\gamma$\,[$-$] & $\betaL / \beta$\,[$-$] & $\mathcal{C}$\,[$-$]\\[1pt]
+\hline
+CH$_4$ & 0.0550 & 0.890 & 9.62 & $-1$\\
+C$_2$H$_4$ & 0.0637 & 0.873 & 8.38 & $-1$\\
+$n$-C$_7$H$_{16}$ & 0.0621 & 0.876 & 8.58 & $-1$\\
+H$_2$ (undiluted) & 0.0283 & 0.943 & 18.18 & $-1$\\
+H$_2$, 3\% in N$_2$ & 0.4926 & 0.015 & 2.00 & $\approx 0$\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\hspace{-0.2cm}
+\includegraphics[width=1.035\linewidth]{Manifold_Asymptotics_BS_Structure.pdf}
+\caption{Structure of the one-step reaction layer in mixture fraction. The outer solution is the piecewise-linear Burke--Schumann profile with one-sided slopes $a_L$ and $a_R$, whose mean fixes $\betaL$ through Eq.~\eqref{eq:xidef} and whose normalized difference is the asymmetry parameter $\gamma$ of Eq.~\eqref{eq:gammadef}. Finite-rate chemistry rounds the peak over a layer of thickness $\betaL^{-1}$ in $Z$, within which the scaled temperature deficit is $h(\xi)$ and $\xi \equiv \betaL(Z - \Zst)$.\label{fig:layer}}
+\end{figure}
+
+\subsection{The layer Zel'dovich number}
+\label{sec:betaL}
+
+The stretched coordinate across the reaction layer is not $\beta(Z - \Zst)$. The coordinate is fixed by requiring the Arrhenius factor to linearize to $\exp[{-(h - \gamma \xi)}]$, where $h$ is the scaled temperature deficit, which demands that the expansion parameter be built on the mean Burke--Schumann slope, $\betaL = T_{\mathrm{act}} \bar a / T_{\mathrm{st}}^{2}$. Since $\bar a = \frac{1}{2} \Delta T[\Zst^{-1} + (1 - \Zst)^{-1}] = \Delta T / [2 \Zst(1 - \Zst)]$, the layer Zel'dovich number, inner variable, and reaction-zone thickness are
+\begin{equation}
+\betaL = \frac{\beta}{2 \Zst(1 - \Zst)} \,,
+\; \xi = \betaL(Z - \Zst) \,,
+\; (\Delta Z)_\mathrm{rxn} = \betaL^{-1} \;.
+\label{eq:xidef}
+\end{equation}
+The same result follows from requiring the Burke--Schumann temperature to fall by the activation-energy sensitivity scale $\Delta T / \beta$ across the layer, that is, $\bar a(\Delta Z)_\mathrm{rxn} = \Delta T / \beta$. Figure~\ref{fig:layer} illustrates the two outer slopes, the layer thickness they define, and the scaled deficit $h$ that measures the departure from Burke--Schumann within the layer.
+
+The distinction between $\beta$ and $\betaL$ is important. At $\Zst = 1 / 2$, $\betaL = 2 \beta$; for a hydrocarbon at $\Zst \approx 0.055$, $\betaL \approx 9.6 \beta$; for undiluted hydrogen, $\betaL \approx 18 \beta$. Every occurrence of the expansion parameter below is $\betaL$. The practical consequence is favorable, since $\betaL \approx 12$ ($8.5$--$15.7$) for the diluted hydrogen system (Section~\ref{sec:compare}) and, with $\beta \approx 5$--$10$, $\betaL \approx 50$--$180$ for ordinary fuels, and the expansion is considerably better justified than the conventional Zel'dovich number would suggest.
+
+\subsection{The inner operator}
+
+Substituting Eq.~\eqref{eq:xidef} into the principal part of Eq.~\eqref{eq:manifold},
+\begin{multline}
+\frac{\rho \chizz}{2} \frac{\partial^2}{\partial Z^2}
++ \rho \chizl \frac{\partial^2}{\partial Z \partial \gpv}
++ \frac{\rho \chill}{2} \frac{\partial^2}{\partial \gpv^2} \\
+= \frac{\rho \chizz \betaL^{\, 2}}{2}
+\left[ \frac{\partial^2}{\partial \xi^2}
++ 2 a \sqrt{\Pi} \frac{\partial^2}{\partial \xi \partial \gpv}
++ \Pi \frac{\partial^2}{\partial \gpv^2} \right] \;,
+\label{eq:innerop}
+\end{multline}
+in which the density factors out of the principal part, and where the non-dimensional progress-variable dissipation parameter is
+\begin{equation}
+\Pi \equiv \frac{\chill}{\betaL^{\, 2} \, \chizz} \;.
+\label{eq:Pidef}
+\end{equation}
+The bracket in Eq.~\eqref{eq:innerop} factors:
+\begin{multline}
+\frac{\partial^2}{\partial \xi^2}
++ 2 a \sqrt{\Pi} \frac{\partial^2}{\partial \xi \partial \gpv}
++ \Pi \frac{\partial^2}{\partial \gpv^2} \\
+= \left( \frac{\partial}{\partial \xi}
++ a \sqrt{\Pi} \frac{\partial}{\partial \gpv} \right)^{\!2}
++ \Pi(1 - a^{2}) \frac{\partial^{2}}{\partial \gpv^{2}} \;.
+\label{eq:square}
+\end{multline}
+
+Equation~\eqref{eq:square} is the central structural result of this work. The ellipticity established in Section \ref{sec:type} reappears here as reaction-layer geometry. The first term is a directional second derivative along
+\begin{equation}
+\left. \frac{\dd \gpv}{\dd Z} \right|_{\mathrm{layer}}
+= a \sqrt{\, \frac{\chill}{\chizz}} = \frac{\chizl}{\chizz} \;,
+\label{eq:tilt}
+\end{equation}
+which is precisely the scalar factor relating the two gradients in the aligned limit of \cite{MUELLER2020}. The cross-dissipation rate therefore induces an oblique alignment of the reaction layer rather than an independent balance. The second term is transverse diffusion with coefficient $\Pi(1 - a^{2})$, vanishing at the parabolic degeneracy $|a| = 1$. Since the layer is of thickness $\betaL^{-1}$ in mixture fraction, this inclination gives the layer an extent in progress variable of
+\begin{equation}
+\Delta \gpv \approx a \sqrt{\Pi} \;.
+\label{eq:tiltextent}
+\end{equation}
+
+\begin{figure}[!t]
+
+\includegraphics[width=0.85\linewidth]{Manifold_Asymptotics_linear_ref.pdf}\vspace{0.07cm}\\
+\includegraphics[width=0.85\linewidth]{Manifold_Asymptotics_nonlinear_ref.pdf}
+\caption{Reaction-layer geometry on the manifold. The layer is of thickness $\betaL^{-1}$ in mixture fraction and inclined along $\chizl / \chizz$, Eq.~\eqref{eq:tilt}. Top: a constant alignment inclines the band one way, giving back-support on one side of stoichiometric and front-support on the other. Bottom: the $\tanh$ model reverses $a$ across $\Zst$, producing a chevron that is back-supported on both sides.\label{fig:tilt}}
+\end{figure}
+
+Figure~\ref{fig:tilt} illustrates the consequence for the two alignment models in current use. A constant $a$ inclines the whole band one way, so the layer is back-supported on one side of stoichiometric and front-supported on the other, which is the behavior reported in \cite{MUELLER2020}. The hyperbolic-tangent model of \cite{NOVOSELOV2021_1} reverses $a$ across $\Zst$, producing a chevron that is back-supported on both sides, which is the exact property that model was constructed to have.
+
+Equation~\eqref{eq:tiltextent} makes this quantitative and supplies a prediction that can be checked by inspection of any two-dimensional solution. For the alignment study of \cite{MUELLER2020}, $\sqrt{\Pi} \approx 0.81$ ($0.64$--$1.2$), so with the $\mathcal{O}(1)$ constant alignments used there the band spans a progress-variable extent comparable to the whole domain. The reaction zone is not a localized tilted band but sweeps much of the manifold, consistent with the broadly distributed source terms shown. For the conditions of \cite{NOVOSELOV2021_1}, $\sqrt{\Pi} \approx 0.26$ ($0.20$--$0.37$), and the hyperbolic-tangent model gives $a = 0$ at $Z = \Zst$ with $|a|$ approaching 0.999 at both edges with opposite signs. The band should therefore be vertical at stoichiometric and tilt increasingly, in opposite senses, to either side, forming a chevron centered on $\Zst$ with a half-width reaching $\Delta \gpv \approx 0.26$ at the edges. Following from the inner operator alone, the inclination requires no asymmetry and is already fully developed at $\gamma = 0$, where the advective displacement of Section~\ref{sec:advect} vanishes. A contour plot of either source term in the $(Z, \gpv)$ plane distinguishes the two effects, and the solutions of Section~\ref{sec:pdrs} show the chevron in the extinction-side edge of the burning window.
+
+\subsection{Two distinguished limits}
+\label{sec:dist}
+
+Let $\mathcal{R} \equiv \chill / \chizz$ denote the raw dissipation-rate ratio, so that $\Pi = \mathcal{R} / \betaL^{\, 2}$. Counting orders separately inside the reaction layer and in the outer region gives two distinct balances. Inside the layer, the departure from Burke--Schumann is of order $\betaL^{-1}$ and varies on the inner scale in mixture fraction but on the outer scale in progress variable, so $\partial^{2} Y / \partial Z^{2} \sim \betaL \, \partial^2 h / \partial \xi^2$ while $\partial^{2} Y / \partial \gpv^{2} \sim \betaL^{-1} \, \partial^2 h / \partial \gpv^2$, and the two terms are comparable when $\mathcal{R} \sim \betaL^{\, 2}$. In the outer region, the Burke--Schumann state is piecewise linear, so both second derivatives are of order $\betaL^{-1}$ and the two terms are comparable when $\mathcal{R} \sim 1$.
+
+The intermediate band $1 \ll \mathcal{R} \ll \betaL^{\, 2}$ therefore has a progress-variable-dominated outer structure together with a mixture-fraction-dominated reaction layer. Figure~\ref{fig:regime} maps these limits and locates the published computations.
+
+A useful simplification arises at $\Zst = 1 / 2$. The mixture-fraction dependence of the $\chill$ closure in \cite{MUELLER2020} reduces to the same profile that appears in $\chizz$, so this profile factors out of the entire principal part and the local ratio at $(\Zst, 1 / 2)$ is the ratio of the two input constants. This is the case for the results in \cite{MUELLER2020,NOVOSELOV2021_1}.
+
+\begin{figure}[!t]
+\hspace{-0.2cm}
+\includegraphics[width=1.035\linewidth]{Manifold_Asymptotics_Balance_compact.pdf}
+\caption{Regime map. Solid and dashed black lines are the two distinguished limits of Section \ref{sec:dist}; between them the outer structure is progress-variable dominated while the reaction layer remains mixture-fraction dominated. Colored curves are the $\ell = 1$ ceilings above which the turning point reduction of Section \ref{sec:fold} ceases to apply. Circle, Fig.~12 of \cite{MUELLER2020}; square, Figs.~14 and 18 of \cite{NOVOSELOV2021_1}; triangles, the predicted testable window for methane. Colored symbols, the two-dimensional solutions of Section~\ref{sec:pdrs} at the values of $\mathcal{R}$ with a burning window at $\Zst$; bars, the range of $\betaL$ (Section~\ref{sec:compare}).\label{fig:regime}}
+\end{figure}
+
+\subsection{The evolution term}
+\label{sec:mdot}
+
+Equation~\eqref{eq:manifold} carries a first-order term in progress variable, $\mdotl \, \partial Y_k / \partial \gpv$. On the perfectly steady branches of the S-curve, the progress variable is stationary and this term vanishes, but in the immediate vicinity of the turning point, where the state begins to move between burning and extinction, $\mdotl$ is non-zero. Dividing the inner equation by $\chizz \, \betaL^{\, 2} / 2$ introduces the dimensionless group $\epsilon = 2 \mdotl / (\chizz \, \betaL^{\, 2})$, and projection onto the zero mode defined in Section \ref{sec:fold} produces a contribution $\epsilon \|\varphi\|^{2} A'$, a first-derivative term in progress variable of the same form as the cross-dissipation contribution. The two effects therefore add rather than acting independently, and their ratio reduces, using $\betaL \sqrt{\Pi} = \sqrt{\mathcal{R}}$, to
+\begin{equation}
+\frac{\text{evolution}}{\text{alignment}}
+= \frac{2 \|\varphi\|^{2}}{\betaL} \, \frac{\mdotl}{a \mathcal{C} \sqrt{\, \chizz \cdot \chill}} \;,
+\label{eq:mdotratio}
+\end{equation}
+so that at $|a \mathcal{C}| = 1$ the two balance when
+\begin{equation}
+\mdotl = \frac{\betaL}{2 \|\varphi\|^{2}} \sqrt{\, \chizz \cdot \chill} \approx 2 \sqrt{\, \chizz \cdot \chill} \;,
+\label{eq:mdotcrit}
+\end{equation}
+of the order of the geometric mean of the two dissipation rates. The prefactor $\betaL / (2 \|\varphi\|^{2})$ is the one-sided weighting of the cut-off integral discussed in Section~\ref{sec:fold}; the prefactor is $2.05$ for methane-air at $\beta = 5$ and tends to unity only as $\Zst \rightarrowtriangle 1 / 2$, where the alignment term vanishes outright and the ratio ceases to be defined. For the parameter sets of \cite{MUELLER2020,NOVOSELOV2021_1}, the threshold lies between $6 \times 10^{1}$ and $6 \times 10^{3}$~$\mathrm{[1/s]}$, comparable to the source terms those solutions exhibit.
+
+The consequence is that the advective displacement derived in Section \ref{sec:advect} is not separable from the evolution term in a comparison against solutions of the full manifold equations without independently evaluating the ratio in Eq.~\eqref{eq:mdotcrit}. The sign reversal of the alignment effect with $a$ nonetheless remains a clean signature, because $\epsilon$ does not change sign across stoichiometric while $a$ does.
+
+%%=====================================================================
+\section{The asymptotically nonpremixed limit}
+\label{sec:npm}
+%%=====================================================================
+
+\subsection{Recovery of Li\~n\'an's problem}
+
+Setting $\chill = \chizl = 0$ and evaluating on a steady branch reduces the inner problem to Li\~n\'an's diffusion-flame regime \cite{LINAN1974}, generalized to asymmetric flames through the $\gamma \xi$ term of Eq.~\eqref{eq:gammadef}:
+\begin{equation}
+\begin{split}
+\frac{\dd^{2} h}{\dd \xi^{2}} = \hat{\mathrm{Da}}\left( h^{2} - \xi^{2} \right) \exp({-h + \gamma \xi}) \,,
+& \quad h \rightarrowtriangle |\xi| \\[-8pt]
+& \quad \text{as } |\xi| \rightarrowtriangle \infty \,,
+\end{split}
+\label{eq:linan}
+\end{equation}
+where the reduced Damk\"ohler number carries the chemical time scale, the strain, and the activation-energy scaling,
+\begin{equation}
+\hat{\mathrm{Da}} \propto \frac{\mathrm{Da}}{\betaL^{ \, 3}} \,,
+\;
+\mathrm{Da} \equiv \frac{\rho B \exp(-T_{\mathrm{act}} / T_{\mathrm{st}})}{\chizz(\Zst)} \,,
+\label{eq:Dadef}
+\end{equation}
+with $B$ the pre-exponential factor of the Arrhenius rate. The far-field conditions are matching conditions on the slope, $h' \rightarrowtriangle \pm1$, with $h - |\xi|$ tending to a constant that measures reactant leakage into the outer region. The tails decay as $\exp({-(1 - \gamma) \xi})$ and $\exp({-(1 + \gamma) |\xi|})$, so both converge for $|\gamma| < 1$, the positive tail most slowly. The problem remains unchanged under the simultaneous reflection $\xi \rightarrowtriangle -\xi$, $\gamma \rightarrowtriangle -\gamma$, which requires all asymmetry measures to be odd functions of $\gamma$.
+
+\subsection{Numerical method}
+\label{sec:numerics}
+
+Equation~\eqref{eq:linan} admits no symmetry to exploit for $\gamma \neq 0$, and a one-sided shooting method from the lean boundary is ill-conditioned, since a mis-set initial leakage drives $h$ negative, whereupon $\exp({-h})$ diverges and the trajectory is lost before the far-field residual can be evaluated. The problem was therefore discretized by finite differences on an asymmetric domain in $\xi$, with Neumann conditions $h' = -1$ and $h' = +1$ at the lean and rich ends, and solved by Newton continuation with $\hat{\mathrm{Da}}$ treated as an unknown and $h(0)$ as the continuation parameter. The Jacobian is tridiagonal bordered by the $\hat{\mathrm{Da}}$ column and the normalization row, and is solved by two Thomas passes. Sweeping the continuation parameter traces the solution branch; the turning point is the minimum in $\hat{\mathrm{Da}}$.
+
+At large $\gamma$, Newton fails from a naive initial guess, so solutions were continued in $\gamma$ from the symmetric case with adaptive step halving. Convergence was verified in both domain length and grid spacing (Supplementary material, Section~S3), and at $\gamma = 0$ the method reproduces an independent shooting solution to five significant figures.
+
+The zero mode required for the reduction of Section \ref{sec:fold} was obtained from the branch tangent. Differentiating Eq.~\eqref{eq:linan} with respect to the central value $h(0)$ along the solution branch, the term proportional to $\dd \hat{\mathrm{Da}} / \dd h(0)$ vanishes at a turning point, so
+\begin{equation}
+\varphi = \frac{\partial h}{\partial h(0)}\big|_{\mathrm{turning \,\, point}}
+\label{eq:tangentmode}
+\end{equation}
+is the null vector, obtainable by central differences from solutions the continuation already holds. This avoids both the instability of forward marching over a long domain and a failure of inverse iteration at small asymmetry (Supplementary material, Section~S3).
+
+\subsection{Results across the range of asymmetry}
+\label{sec:asym}
+
+Table~\ref{tab:sweep} reports the extinction turning point, at which the reduced Damk\"ohler number attains the minimum $\hat{\mathrm{Da}}_E$ and the leakage the value $h_E(0)$, together with the normal-form coefficients defined in Section \ref{sec:fold} (the symmetric S-curve is in Fig.~S23 of the supplementary material). Agreement with Li\~n\'an's correlation $\hat{\mathrm{Da}}_E = \mathrm{e} \cdot [x - x^{2} + 0.26 x^{3} + 0.055 x^{4}]$ with $x \equiv 1 - |\gamma|$ is within 0.8\% throughout and is tightest at $\gamma = 0.9$ ($0.04\%$), but the deviation is not monotone in $\gamma$, falling from 0.81\% at $\gamma = 0$ to 0.15\% at $\gamma = 0.3$, rising again to 0.52\% near $\gamma = 0.5$, and only then falling away. This pattern follows the accuracy Li\~n\'an reports for his own correlation, which he describes as a very good representation for $\gamma > 0.5$ with error below one percent at lower $\gamma$~\cite{LINAN1974}. The residual is therefore attributable to the correlation rather than to the present solution. The agreement across the full range confirms that the asymmetry parameter obtained from the slope decomposition in Eq.~\eqref{eq:gammadef} is Li\~n\'an's, rather than a quantity that reduces to that parameter in the symmetric case.
+
+\begin{table}[!t]
+    \centering
+    \begin{threeparttable}
+    \caption{\label{tab:sweep}Turning point of the asymmetric reaction-layer problem, Eq.~\eqref{eq:linan}, and the normal-form coefficients of Eq.~\eqref{eq:amplitude}. The ratio column compares the computed $\hat{\mathrm{Da}}_E$ with Li\~n\'an's correlation.}
+    \fontsize{8pt}{10pt}\selectfont
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}rrrrrrr@{}}
+    \hline
+    \multicolumn{1}{c}{$\gamma$\,[$-$]} & \multicolumn{1}{c}{$h_E(0)$\,[$-$]} & \multicolumn{1}{c}{$\hat{\mathrm{Da}}_E$\,[$-$]} & \multicolumn{1}{c}{ratio} & \multicolumn{1}{c}{$\mathcal{C}$\,[$-$]} & \multicolumn{1}{c}{$\alpha$\,[$-$]} & \multicolumn{1}{c}{$\mu$\,[$-$]\rule{0pt}{8pt}}\\[1pt]
+    \hline
+    0.0 & 2.345 & 0.850 & 0.992 & $0.000$ & 2.694 & $-0.936$\\
+    0.1 & 2.388 & 0.852 & 0.993 & $-0.714$ & 1.882 & $-0.305$\\
+    0.2 & 2.490 & 0.856 & 0.997 & $-0.949$ & 1.531 & $-0.147$\\
+    0.3 & 2.678 & 0.850 & 1.002 & $-0.993$ & 1.378 & $-0.0864$\\
+    0.4 & 2.993 & 0.828 & 1.004 & $-0.999$ & 1.328 & $-0.0548$\\
+    0.5 & 3.516 & 0.781 & 1.005 & $-1.000$ & 1.354 & $-0.0348$\\
+    0.6 & 4.408 & 0.705 & 1.005 & $-1.000$ & 1.465 & $-0.0211$\\
+    0.7 & 6.020 & 0.593 & 1.003 & $-1.000$ & 1.714 & $-0.0114$\\
+    0.8 & 9.361 & 0.442 & 1.002 & $-1.000$ & 2.280 & $-0.0050$\\
+    0.9 & 19.423 & 0.246 & 1.001 & $-1.000$ & 4.080 & $-0.00145$\\
+    \hline
+    \end{tabular}
+    \end{threeparttable}
+\end{table}
+
+The turning point migrates significantly with asymmetry, from a leakage of $h_E(0) = 2.35$ at $\gamma = 0$ to 19.4 at $\gamma = 0.9$, while $\hat{\mathrm{Da}}_E$ falls by a factor of 3.5. Figure~\ref{fig:scurves} shows the corresponding branches; the normal-form coefficients across the same range are plotted in the supplementary material (Fig.~S21). The practical implication is that a leakage sweep truncated below $h_E(0) \approx 20$ makes the strongly asymmetric branch appear monotone, with no turning point at all.
+
+\begin{figure}[!t]
+\hspace{-0.2cm}
+\includegraphics[width=1.035\linewidth]{Manifold_Asymptotics_S_Curve_compact.pdf}
+\caption{Branches of the asymmetric reaction-layer problem, Eq.~\eqref{eq:linan}, at seven values of the asymmetry parameter. Filled circles mark the turning points. The turning point migrates from a leakage of 2.35 to 19.4 while the reduced Damk\"ohler number at extinction falls by a factor of 3.5.\label{fig:scurves}}
+\end{figure}
+
+The asymmetry measure of the zero mode,
+\begin{equation}
+\mathcal{C} \equiv \frac{\varphi_+^{2} - \varphi_-^{2}}{\varphi_+^{2} + \varphi_-^{2}} \;,
+\label{eq:contrast}
+\end{equation}
+where $\varphi_\pm$ are the far-field values of the mode on the rich and lean sides, vanishes at $\gamma = 0$ as symmetry requires and saturates to $-1$ for any positive asymmetry, reaching $-0.99$ by $\gamma \approx 0.3$. The mode localizes on the lean side and the rich-side amplitude collapses, with $\varphi_+$ falling from unity at $\gamma = 0$ in that normalization to numerical zero at $\gamma = 0.9$. For any flame with appreciable asymmetry, one may therefore use $|\mathcal{C}| = 1$ without further computation, which is what Table~\ref{tab:gamma} records.
+
+At $\gamma = 0.9$, the turning point occurs at a leakage of 19.4, far from the order-unity condition that motivates the near-equilibrium regime. The computed $\hat{\mathrm{Da}}_E$ agrees with the correlation to 0.05\% there, but that correlation is itself a fit to the same regime, so the agreement is a consistency check rather than independent evidence that the regime applies. %Establishing which of Li\~n\'an's four regimes governs extinction at extreme asymmetry, most plausibly the premixed-flame regime in which the reaction zone is displaced to one side and propagates, is left open.
+
+%%=====================================================================
+\section{Ignition and extinction}
+\label{sec:fold}
+%%=====================================================================
+
+The steady reaction layer of Section~\ref{sec:npm} exists only for $\hat{\mathrm{Da}} \ge \hat{\mathrm{Da}}_E$, the value at the extinction turning point of its S-curve. On the manifold, $\hat{\mathrm{Da}}$ varies with progress variable, so neighboring stations in $\gpv$ can lie on opposite sides of the turning point, and diffusion in progress variable couples them. Near the turning point, this coupling reduces to a single equation along $\gpv$, which sets how far burning extends past the one-dimensional extinction limit (Fig.~S22 of the supplementary material).
+
+\subsection{Amplitude equation}
+\label{sec:amplitude}
+
+Near the turning point, the layer departs from the steady state $(h_E, \hat{\mathrm{Da}}_E)$ by a perturbation $h - h_E = A(\gpv) \, \varphi(\xi)$, with a shape $\varphi$ set by the layer and an amplitude $A$ that varies with progress variable. Linearizing Eq.~\eqref{eq:linan} about $h_E$ gives $\mathcal{L} \, \varphi = 0$, with the linearized operator $\mathcal{L} = \partial^{2} / \partial \xi^{2} - \hat{\mathrm{Da}}_E \, G'(h_E)$ and $G(h) = (h^{2} - \xi^{2}) \, \exp({-h + \gamma \xi})$. At the turning point, $\mathcal{L}$ has a zero eigenvalue, and its eigenfunction $\varphi$, the zero mode, is the shape that dominates as the layer approaches extinction. The zero mode is the branch tangent of Eq.~\eqref{eq:tangentmode}, and its far-field values on the rich and lean sides are $\varphi_+$ and $\varphi_-$. Substituting the perturbation into the manifold equation, with $\hat{\mathrm{Da}}$ varying along $\gpv$ about $\hat{\mathrm{Da}}_E$, the terms linear in $A$ cancel by $\mathcal{L} \, \varphi = 0$, and projection onto $\varphi$, that is, multiplication by $\varphi$ and integration over $\xi$, gives
+\begin{multline}
+\Pi \, \|\varphi\|^{2} \frac{\dd^{2} A}{\dd \gpv^{2}}
++ \left[ \epsilon \|\varphi\|^{2}
++ a \sqrt{\Pi}\left( \varphi_+^{2} - \varphi_-^{2} \right) \right] \frac{\dd A}{\dd \gpv} \\
+= \mu A^{2} + \alpha(\hat{\mathrm{Da}} - \hat{\mathrm{Da}}_E) \;,
+\label{eq:amplitude}
+\end{multline}
+with $\|\varphi\|^{2} = \int \varphi^{2} \dd \xi$, $\alpha = \int G(h_E) \, \varphi \, \dd \xi$, and $\mu = \hat{\mathrm{Da}}_E \int G''(h_E) \, \varphi^{3} \dd \xi \, / 2$. The combination $\|\varphi\|^{4} / (\mu \alpha)$ is invariant under rescaling of $\varphi$, so the coefficients in Table~\ref{tab:sweep} may be used with any convenient normalization, provided $\|\varphi\|^{2}$, $\alpha$, and $\mu$ are all evaluated in the same one.
+
+At $\gamma = 0$, the alignment part of the advection coefficient vanishes, because the zero mode is even and $\int \varphi \, \varphi' \dd \xi$ is a boundary term. The alignment therefore does not move the extinction limit location at leading order for a symmetric flame; the entire effect is the geometric inclination of Eq.~\eqref{eq:tilt}. This predicts the sensitivity split reported in \cite{NOVOSELOV2021_1}. The temperature, which is set by the outer solution and the extinction limit location, is nearly insensitive to the alignment constant, whereas radical mass fractions, which exist in the layer whose position is inclined at leading order, are strongly sensitive.
+
+\subsection{Delocalization of the zero mode}
+\label{sec:deloc}
+
+Because $G'(h_E) \rightarrowtriangle 0$ exponentially in the far field, the admissible behavior there is $\varphi \rightarrowtriangle \mathrm{const.}$ rather than zero, so the mode is not square-integrable on the line. Physically, a non-zero far-field value represents a uniform shift in reactant leakage transmitted into the outer region, so a perturbation of the turning point is felt across the manifold rather than only within the layer. This delocalization is the essential difference from a conventional localized extinction limit and governs the scaling that follows.
+
+As a result, $\|\varphi\|^{2}$ must be cut off at the physical extent of the manifold, $\xi \in [-\betaL \Zst, \, \betaL(1 - \Zst)]$, an interval of total length $\betaL$ that is strongly asymmetric when $\Zst \ne 1 / 2$. Integrating $\varphi'' = \hat{\mathrm{Da}}_E \, G'(h_E) \, \varphi$ alongside $h_E$ at $\gamma = 0$ gives $\varphi_\infty = 0.8226$, approached to four decimal places by $|\xi| = 12$, so that $\|\varphi\|^{2} \approx 0.6767 \, \betaL + 1.50$ over the symmetric range. The coefficients in Table~\ref{tab:sweep} are reported with the mode rescaled to unit far-field plateau, $\varphi \mapsto \varphi / \varphi_\infty$, for which $\|\varphi\|^{2} \approx \betaL + 2.2$ at $\Zst = 1 / 2$. The converged layer contribution of order unity is neglected in the estimates below, so the effective diffusion coefficient in Eq.~\eqref{eq:amplitude} is controlled by $\betaL \Pi = \chill / (\betaL \, \chizz)$ rather than by $\Pi$ itself. For $\gamma > 0$, the mode collapses on the rich side, which is precisely the side occupying most of the range, so the rich contribution saturates and $\|\varphi\|^{2} \approx \varphi_-^{2} \, \betaL \, \Zst$ plus a converged layer contribution.
+
+\subsection{Painlev\'e structure and the two-fifths scaling}
+\label{sec:painleve}
+
+Let the reduced Damk\"ohler number fall through the turning point as the progress variable advances, so that locally $\hat{\mathrm{Da}} - \hat{\mathrm{Da}}_E \approx -\sigma(\gpv - \gpv_c)$, where $\gpv_c$ is the progress variable at which the one-dimensional extinction limit is crossed and $\sigma > 0$ is the slope of the fall there. The first-order advection term in Eq.~\eqref{eq:amplitude} is neglected until Section~\ref{sec:advect}. Its alignment part vanishes for a symmetric flame, and its evolution part vanishes on a steady branch, where $\mdotl = 0$. With $\ell$ the width of the transition in progress variable and $\Aamp$ the amplitude scale, the substitutions $\gpv - \gpv_c = \ell s$ and $A = \Aamp \hat{A}$ define the scaled progress variable $s$ and the scaled amplitude $\hat{A}$. The three remaining terms of Eq.~\eqref{eq:amplitude} balance when
+\begin{equation}
+\ell^{5} = \frac{(\Pi \, \|\varphi\|^{2})^{2}}{|\mu| \alpha \sigma} \;,
+\qquad
+\Aamp = \sqrt{\frac{\alpha \sigma \ell}{|\mu|}} \;,
+\label{eq:scales}
+\end{equation}
+and Eq.~\eqref{eq:amplitude} then reduces to $\hat{A}'' = -\hat{A}^{2} - s$, the first Painlev\'e transcendent up to affine rescaling. For the symmetric mode, substituting the $\gamma = 0$ coefficients of Table~\ref{tab:sweep} with $\|\varphi\|^{2} \approx \betaL$ gives $\ell = 0.83 \, [\mathcal{R}^{2} / (\betaL^{2} \sigma)]^{1/5}$ and $\Aamp = 1.70 \sqrt{\sigma \ell}$. The first pole of the relevant solution, at $s = s^{*}$, marks the divergence of the amplitude, that is, the ignition or extinction event itself. Since $\Pi > 0$, progress-variable dissipation extends burning past the one-dimensional extinction limit, by an amount scaling as
+\begin{equation}
+\left( \text{extent in } \gpv \text{ past the 1-D limit} \right) \propto \chill^{2/5} \;.
+\label{eq:twofifths}
+\end{equation}
+This is the quantitative form of the observation in \cite{MUELLER2020} that increasing $\chill$ causes positive $\mdotl$ to persist to lower progress variable, there described by analogy with edge-flame stabilization \cite{BUCKMASTER2002,CHUNG2007}, in which a burning station in progress variable supports a neighboring station that would extinguish in isolation.
+
+The exponent was verified by integrating the reduced amplitude equation from the quasi-static burning branch and locating the blow-up, shown in Fig.~\ref{fig:twofifths}. The measured logarithmic slope rises from 0.387 at $\Pi \, \|\varphi\|^{2} = 10^{-1}$ to 0.394 at $10^{-4}$, approaching two-fifths from below as higher-order terms die out. The same computation tests the reduction against a known property of the transcendent. The scaled equation $\hat{A}'' = -\hat{A}^{2} - s$ is carried to the canonical form $y'' = 6 y^{2} + t$ by $\hat{A} = -6^{3/5} y$ and $s = 6^{1/5} t$. The relevant solution of that equation is the tritronqu\'ee, which is free of poles over all but one of the five sectors of the complex plane and is therefore the one reached by a quasi-static approach along the burning branch, and the first pole on the real axis is established at $|t| = 2.384$. The blow-up measured at the smallest $\Pi \, \|\varphi\|^{2}$ is $s^{*} = 3.22$ in units of $\ell$ at a blow-up threshold of $\hat{A} = -50$, which maps to $|t| = 2.25$. The 6\% discrepancy is attributable to the initial condition used and to residual error at finite $\Pi \, \|\varphi\|^{2}$, neither of which affects the exponent.
+
+\begin{figure}[!t]
+\hspace{-0.2cm}
+\includegraphics[width=1.035\linewidth]{Manifold_Asymptotics_Power_law_compact.pdf}
+\caption{Verification of the $2 / 5$ scaling, Eq.~\eqref{eq:twofifths}. Black circles, the computed blow-up location $\ell s^{*}$ of the reduced amplitude equation; red line, the asymptotic prediction. The fitted slope rises from 0.387 to 0.394 as $\Pi \, \|\varphi\|^{2}$ decreases. Colored symbols, the displacement of the extinction-side edge of the burning window at $\Zst$ in the two-dimensional solutions of Section~\ref{sec:pdrs} (open, not converged in the grid); below the extinction value of $\chizz$, the displacement is proportional to $\chill$ (dashed, slope 1).\label{fig:twofifths}}
+\end{figure}
+
+\subsection{Magnitude of the advective displacement}
+\label{sec:advect}
+
+Retaining the first-order advection term, the substitutions of Eq.~\eqref{eq:scales} reduce Eq.~\eqref{eq:amplitude} to a forced Painlev\'e equation, $\hat{A}'' + c \hat{A}' = -\hat{A}^{2} - s$, with
+\begin{equation}
+c = \frac{a\left( \varphi_+^{2} - \varphi_-^{2} \right) \ell}{\sqrt{\Pi} \, \|\varphi\|^{2}}
+\; \rightarrowtriangle \;
+\frac{a \mathcal{C} \betaL \ell}{\sqrt{\mathcal{R}} \, \|\varphi\|^{2}} \;,
+\label{eq:cdef}
+\end{equation}
+the second form holding in the saturated regime $\varphi_+ \rightarrowtriangle 0$, $\varphi_- = 1$ that Table~\ref{tab:sweep} shows is reached by $\gamma \approx 0.2$, and using $\sqrt{\Pi} = \sqrt{\mathcal{R}} / \betaL$. The layer Zel'dovich number does not cancel here. Because $\|\varphi\|^{2}$ is itself proportional to $\betaL$ but carries the one-sided weight $\Zst$ in place of $1 / 2$, substituting the symmetric $\|\varphi\|^{2} = \betaL / 2$ would return the familiar $c = 2 a \mathcal{C} \ell / \sqrt{\mathcal{R}}$ and understate $|c|$ by the factor $\betaL / (2 \|\varphi\|^{2})$, which is 2.05 for methane-air at $\beta = 5$. The reaction-layer coefficients enter only through $\|\varphi\|^{2}$ and $\ell$, the latter being
+\begin{equation}
+\ell = \left[ \frac{1}{|\mu| \alpha \sigma} \right]^{1/5}(\Pi \, \|\varphi\|^{2})^{2/5} \;,
+\label{eq:lofgamma}
+\end{equation}
+whose prefactor grows by a factor of 3.4 between $\gamma = 0$ and $\gamma = 0.9$ on the coefficients of Table~\ref{tab:sweep}. Strong asymmetry therefore broadens the transition more than threefold, pushing a real fuel further outside the regime the reduction assumes rather than further into that regime; the larger $\betaL$ of real fuels helps the layer expansion but not the turning point reduction, and the two should not be conflated.
+
+Table~\ref{tab:methane} evaluates these quantities for methane-air, for which stoichiometry gives $\Zst = 0.055$ and $\gamma = 0.890$. Because the zero mode decays on the rich side, the cut-off integral of Section~\ref{sec:deloc} reduces to a lean span plus a converged layer contribution, $\|\varphi\|^{2} \approx \betaL \Zst + 9.06$, the second term dominating at the $\betaL$ of a real fuel. The requirement $\ell < 1$, under which the transition stays narrow compared with the progress-variable domain, caps $\mathcal{R} \lessapprox 30$ and leaves $|c| = 1.03$--$1.15$.
+
+\begin{table}[!t]
+\centering
+\begin{threeparttable}
+\caption{\label{tab:methane}Advection coefficient for methane-air, $\Zst = 0.055$ ($\betaL = 9.62 \beta$), evaluated with $\|\varphi\|^{2} \approx \betaL \Zst + 9.06$ and the $\gamma = 0.9$ coefficients. The reduction requires $\ell < 1$; the dash marks the rows where this condition fails.}
+\fontsize{8pt}{10pt}\selectfont
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrrrrc}
+\hline
+\multicolumn{1}{c}{$\beta$\,[$-$]} & \multicolumn{1}{c}{$\betaL$\,[$-$]} & \multicolumn{1}{c}{$\mathcal{R}$\,[$-$]} & \multicolumn{1}{c}{$\|\varphi\|^{2}$\,[$-$]} & \multicolumn{1}{c}{$\Pi \, \|\varphi\|^{2}$\,[$-$]} & \multicolumn{1}{c}{$\ell$\,[$-$]} & \multicolumn{1}{c}{$|c| / |a|$}\\[1pt]
+\hline
+5 & 48.1 & 10 & 11.71 & 0.0506 & 0.869 & 1.129\\
+5 & 48.1 & 100 & 11.71 & 0.5059 & 2.183 & ---\\
+7 & 67.3 & 10 & 12.76 & 0.0282 & 0.688 & 1.147\\
+7 & 67.3 & 100 & 12.76 & 0.2815 & 1.727 & ---\\
+10 & 96.2 & 10 & 14.35 & 0.0155 & 0.542 & 1.148\\
+10 & 96.2 & 30 & 14.35 & 0.0465 & 0.841 & 1.028\\
+10 & 96.2 & 100 & 14.35 & 0.1551 & 1.361 & ---\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[!t]
+\hspace{-0.2cm}
+\includegraphics[width=1.035\linewidth]{Manifold_Asymptotics_Blowup.pdf}
+\caption{Response of the blow-up location of the forced Painlev\'e equation to the advection coefficient. The shift follows the unit-slope line to within $0.8\%$ for every $c \gtrapprox -0.6$, including the whole positive range out to $c = +1.2$, but falls increasingly short of the line for more negative $c$, by $44\%$ at $c = -1.0$ and $78\%$ at $c = -1.2$. Shaded bands mark the $|c| = 1.03$--$1.15$ obtained for methane-air in Table~\ref{tab:methane}, where the two signs are no longer mirror images, $+34$ to $+38\%$ against $-66$ to $-81\%$.\label{fig:shift}}
+\end{figure}
+
+Integrating the forced equation from the quasi-static branch at those values moves the pole from the unforced location $s^{*}_0 = 3.09$ to $s^{*} = 4.15$--$4.27$ for $c > 0$ and to $s^{*} = 1.05$--$0.58$ for $c < 0$, that is, by
+\begin{equation}
+\frac{s^{*} - s^{*}_0}{s^{*}_0} \approx
+\begin{cases}
++34 \ \text{to} \ +38\% \;, & c > 0 \;, \\[2pt]
+-66 \ \text{to} \ -81\% \;, & c < 0 \;.
+\end{cases}
+\label{eq:advmag}
+\end{equation}
+As Fig.~\ref{fig:shift} shows, the response is one-sided. For $c \gtrapprox -0.6$, the pole follows the unit slope to within $0.8\%$, and this holds across the whole positive range out to $c = +1.2$; below $c \approx -0.6$, the pole falls away, reaching $78\%$ short of the line at $c = -1.2$. A real fuel therefore falls in the linear regime on the rich side and well outside that regime on the lean side, which is why the two signs are not mirrored. The absolute displacement $s^{*} - s^{*}_0$ is the quantity of interest, because $s^{*}_0$ itself depends on the threshold used to detect the blow-up, rising from 3.06 to 3.24 as that threshold is tightened from $\hat{A} = -50$ to $-200$ against the true first pole at 3.41, whereas $s^{*} - s^{*}_0$ changes by under half a percent over the same range. The percentages in Eq.~\eqref{eq:advmag} therefore carry roughly three points of systematic error, while the displacements $|s^{*} - s^{*}_0| \approx 1.06 \text{--} 1.18 \, \ell$ for $c > 0$ and $2.04 \text{--} 2.51 \, \ell$ for $c < 0$ do not.
+
+The contrast measure of Table~\ref{tab:sweep} is negative for $\Zst < 1 / 2$ and positive for $\Zst > 1 / 2$, and Eq.~\eqref{eq:cdef} shows that the advection coefficient takes the sign of $a \mathcal{C}$. For an ordinary hydrocarbon, where $\mathcal{C} = -1$, the recommended $s = +1$ makes $a > 0$ on the lean side of stoichiometric and $a < 0$ on the rich side, so
+\begin{equation}
+c < 0 \quad (Z < \Zst) \;, \qquad c > 0 \quad (Z > \Zst) \;,
+\label{eq:csign}
+\end{equation}
+and since both the ignition and the extinction turning point are displaced in the same direction, the burning window in progress variable translates rather than widening or narrowing. For an ordinary hydrocarbon with the recommended $s = +1$, the burning window shifts toward lower progress variable on the lean side of stoichiometric and toward higher progress variable on the rich side.
+
+The sign of the displacement is thus anti-symmetric about stoichiometric even though the support geometry is symmetric. The $\tanh$ model makes the geometry back-supported on both sides by construction, but $c$ is proportional to $a \mathcal{C}$, and $\mathcal{C}$ is a fixed property of the flame that does not flip across stoichiometric while $a$ does. The magnitude is not anti-symmetric, for the reason just given. Since $\gamma \approx 0$ for the diluted hydrogen systems, the effect is absent from every published solution, and any alignment behavior in those results must be the geometric inclination of Eq.~\eqref{eq:tilt}.
+
+The ceiling is restrictive. At $\gamma = 0.9$, the condition $\ell < 1$ caps $\mathcal{R} \lessapprox 30$, an order of magnitude below the value used in the alignment study of \cite{MUELLER2020}; beyond $\mathcal{R} \approx 30$, the transition region is broader than the domain and the Painlev\'e reduction, though not the inclination of Eq.~\eqref{eq:tilt} nor the sign chain of Eq.~\eqref{eq:csign}, ceases to describe the transition. %A hydrocarbon computation at $\mathcal{R}\approx100$ would therefore test the inclination but not Eq.~\eqref{eq:advmag}.
+%%=====================================================================
+\section{The premixed limit}
+\label{sec:premixed}
+%%=====================================================================
+
+Setting $\chizz = \chizl = 0$ reduces Eq.~\eqref{eq:manifold} to a one-dimensional equation in progress variable. It is tempting to interpret this as a freely propagating premixed flame with $\mdotl$ as the mass burning rate, which would give $\mdotl \propto \sqrt{\, \chill}$ by classical premixed asymptotics. This is incorrect. In a free flame, the gradient adjusts self-consistently and the burning rate is fixed by a global eigenvalue condition; here $\chill$ is imposed, and $\mdotl$ is algebraically constrained pointwise by the reference species. For the linear reference, $\partial^{2} Y_\mathrm{ref} / \partial \gpv^{2} = 0$, so the generalized progress-variable source term collapses to
+\begin{equation}
+\mdotl = \frac{\dot{m}_\mathrm{ref}}{Y_{\mathrm{ref},\mathrm{eq}} - Y_{\mathrm{ref},u}} \;,
+\label{eq:mdotslaved}
+\end{equation}
+with $\dot{m}_\mathrm{ref}$ the source term of the reference species and $Y_{\mathrm{ref},\mathrm{eq}}$ and $Y_{\mathrm{ref},u}$ the equilibrium and unburned values, so the dependence on $\chill$ is indirect, entering only through the effect of mixing on the thermochemical state. Consistently, \cite{MUELLER2020} reports that $\mdotl$ decreases with increasing $\chill$, the opposite of what an eigenvalue reading predicts.
+
+The correct structure follows from Eq.~\eqref{eq:mdotslaved}. When chemistry is fast compared with $\chill$, the state lies near the homogeneous equilibrium branch. When chemistry is slow compared with $\chill$, the second-order diffusion term dominates, $\partial^{2} Y_k / \partial \gpv^{2} \rightarrowtriangle 0$, and all mass fractions and the temperature become linear in progress variable, $T \approx T_u + (T_{\mathrm{eq}} - T_u) \gpv$. Suppression of $\mdotl$ therefore acts through an Arrhenius factor evaluated on a progressively linearized temperature, that is, exponentially in the temperature deficit rather than algebraically in $\chill$.
+
+Writing $\nu = \beta(1 - \gpv)$ for the scaled deficit near the burned end gives $T \approx T_{\mathrm{eq}} - \Delta T \, \nu / \beta$, with the deficient reactant mass fraction of order $\nu / \beta$, so that the reference-species rate carries
+\begin{equation}
+\dot{m}_{\mathrm{ref}} \propto \frac{\nu}{\beta} \, \exp(-\nu) \, B \, \exp(-T_{\mathrm{act}} / T_{\mathrm{eq}}) \;.
+\label{eq:mdotrefnu}
+\end{equation}
+All of the dependence on position is isolated in the factor $\nu \exp(-\nu)$, which has a maximum where $(1 - \nu) \exp(-\nu) = 0$, that is at $\nu = 1$. Since $\mdotl$ is proportional to $\dot{m}_{\mathrm{ref}}$ through Eq.~\eqref{eq:mdotslaved}, returning $\nu = 1$ to the definition of $\nu$ places the peak at
+\begin{equation}
+\gpv = 1 - 1 / \beta \;,
+\label{eq:premixedpeak}
+\end{equation}
+when the other reactant is in excess, as that reactant is away from stoichiometric. At $\Zst$, both reactants are depleted together, the factor becomes $\nu^{2} \exp(-\nu)$, and the peak moves to $\gpv = 1 - 2 / \beta$. Evaluating Eq.~\eqref{eq:mdotrefnu} there removes the $\nu$ dependence entirely, leaving a maximum amplitude $\mdotl^{\max} \propto \beta^{-1} B \exp(-T_{\mathrm{act}} / T_{\mathrm{eq}})$ that is independent of $\chill$. So $\mdotl$ falls as $\chill$ rises only while the temperature profile is still being linearized, and saturates to this plateau once linearization is complete. This is precisely the observation in \cite{MUELLER2020} that the chemical source terms become small only relative to $\chill$, not in an absolute sense.
+
+Equation~\eqref{eq:premixedpeak} carries the conventional Zel'dovich number rather than $\betaL$, because this layer lies in progress variable rather than in mixture fraction, and the progress-variable direction spans the full temperature rise $\Delta T$ rather than $\bar a$ per unit mixture fraction, so no stoichiometric factor enters. For the diluted hydrogen, $\beta \approx 6$ (Section~\ref{sec:compare}) places the predicted peak at $\gpv = 0.67$ at $\Zst$ and $0.84$ away from $\Zst$, against $\gpv \approx 0.7$--$0.9$ in the results of~\cite{MUELLER2020,NOVOSELOV2021_1}.
+
+The self-contained progress-variable-space formulations of Scholtissek et al.\ \cite{SCHOLTISSEK2019_1,SCHOLTISSEK2019_2}, in which the gradient distribution is solved for rather than imposed, provide the complementary free-flame problem. A comparison with the present result is meaningful only if $\chill$ is chosen self-consistently.
+
+%%=====================================================================
+\section{Comparison with published solutions}
+\label{sec:compare}
+%%=====================================================================
+
+The solutions of \cite{MUELLER2020,NOVOSELOV2021_1} use hydrogen diluted to 3\% by mass in nitrogen against air at 300~$\mathrm{[K]}$ and atmospheric pressure, with the kinetic model of Davis et al.\ \cite{DAVIS2005} and the manifold equations solved with \texttt{SUNDIALS} \cite{Hindmarsh2005}. Stoichiometry gives $\Zst = 0.4926$, reproducing the value quoted in \cite{MUELLER2020} and confirming the thermochemical state; the adiabatic flame temperature is approximately 1675~$\mathrm{[K]}$. Effective activation temperatures $T_{\mathrm{act}} = 10^{4}$--$2 \times 10^{4}$~$\mathrm{[K]}$ would give $\beta \approx 5$--$10$. The extinction turning point of the one-dimensional S-curve of the mechanism, computed with \texttt{PDRs}, gives instead $\beta = 6.15$ and $\betaL = 12.3$ from the temperature deficit at $\Zst$, with a range of $8.5$--$15.7$ over estimates that differ by the $\mathcal{O}(\beta^{-1})$ error of one-step theory (Supplementary material, Section~S2).
+
+Table~\ref{tab:cases} locates the published computations in the regime map of Fig.~\ref{fig:regime}. The alignment study from which the back- and front-support conclusions are drawn corresponds to $\Pi \approx 0.66$ ($0.41$--$1.4$), that is, to the layer-balance distinguished limit of Section \ref{sec:dist} where the cross term enters the reaction-layer balance at leading order. Those parameters were selected empirically as the range over which limiting behavior appears; their coincidence with the predicted distinguished limit is a consistency check on Eq.~\eqref{eq:Pidef}.
+
+\begin{table}[!t]
+\centering
+\begin{threeparttable}
+\caption{\label{tab:cases}Location of published solutions in the regime map, with $\mathcal{R} = \chill^{\mathrm{ref}} / \chizz^{\mathrm{st}}$, $\Pi = \mathcal{R} / \betaL^{\, 2}$, and the transition width $\ell$ of Eq.~\eqref{eq:scales}, evaluated at $\sigma = 1$ and $\betaL = 12.3$; over the range $\betaL = 8.5$--$15.7$, $\Pi$ changes by factors of $0.61$--$2.1$ and $\ell$ by $0.91$--$1.16$. The reduction requires $\ell < 1$, which holds throughout the conditions of \cite{NOVOSELOV2021_1}, at the low-$\mathcal{R}$ end of the dissipation sweeps.}
+\fontsize{8pt}{10pt}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\hline
+\multicolumn{1}{l}{Case} & $\mathcal{R}$\,[$-$] & $\Pi$\,[$-$] & $\ell$\,[$-$]\\[1pt]
+\hline
+Figs.~9, 10 of \cite{MUELLER2020} & $1$--$100$ & $0.0066$--$0.66$ & $0.30$--$1.9$\\
+Fig.~11 of \cite{MUELLER2020} & $10$--$10^{3}$ & $0.066$--$6.6$ & $0.76$--$4.8$\\
+Fig.~12 of \cite{MUELLER2020} & $100$ & $0.66$ & $1.9$\\
+Figs.~14, 18 of \cite{NOVOSELOV2021_1} & $10$ & $0.066$ & $0.76$\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+The sensitivity split reported in \cite{NOVOSELOV2021_1}, approximately 4\% in temperature against 50\% in radical mass fractions when the cross-dissipation rate is removed, is the outer-versus-layer split predicted in Section~\ref{sec:amplitude}. The back- and front-support convention that follows from the inclination, namely that combustion is enhanced when the progress variable increases toward stoichiometric, which requires $a > 0$ on the lean side and $a < 0$ on the rich side, reproduces the statement in \cite{MUELLER2020} that aligned gradients promote lean and suppress rich combustion, and gives both sides back-supported for the $\tanh$ model, as \cite{NOVOSELOV2021_1} intended.
+
+Table~\ref{tab:predictions} summarizes the predictions of the analysis, the test each implies, and the present status. The two-fifths scaling of Eq.~\eqref{eq:twofifths} requires a sweep at smaller $\chill$ than has been published, at the extinction value of $\chizz$, because the published parameters are located at or beyond the edge of the asymptotic regime. Table~\ref{tab:cases} gives the transition width for each published case; the width falls below unity only at the lowest dissipation ratios, and where $\ell \gtrapprox 1$ the prediction is that the transition is broadened across the whole progress variable rather than occurring as a sharp event, which is consistent with the smooth source term distributions reported, but this agreement is a weak test. %The advective displacement of Eq.~\eqref{eq:csign} requires a fuel with $\Zst$ away from one half, which neither paper considered.
+
+\begin{table*}[!t]
+\centering
+\begin{threeparttable}
+\caption{\label{tab:predictions}Predictions of the analysis, the diagnostic that isolates each one, and the evidence available for each.}
+\fontsize{8pt}{10pt}\selectfont
+\begin{tabular}{p{0.31\textwidth}p{0.30\textwidth}p{0.31\textwidth}} \\[1pt]
+\hline
+Prediction & Diagnostic & Evidence\\
+\hline
+Burning extends past the 1-D extinction limit over a range in $\gpv$ scaling as $\chill^{2/5}$, Eq.~\eqref{eq:twofifths}
+& Logarithmic slope of the burning extent against $\chill^{\mathrm{ref}}$ at fixed $\chizz^{\mathrm{st}}$
+& Exponent reproduced to within 2\% by the reduced amplitude equation, Fig.~\ref{fig:twofifths}; in \texttt{PDRs}, extension linear in $\chill$ below extinction\\[11pt]
+\hline
+The cross term enters the reaction-layer balance at leading order when $\mathcal{R} \sim \betaL^{\, 2}$, Eq.~\eqref{eq:Pidef}
+& Position of a computation in the plane of Fig.~\ref{fig:regime}
+& The alignment study of \cite{MUELLER2020} was chosen empirically at $\Pi \approx 0.66$ ($0.41$--$1.4$), Table~\ref{tab:cases}\\[11pt]
+\hline
+$\mdotl$ peaks at $\gpv = 1 - 1 / \beta$ ($1 - 2 / \beta$ at $\Zst$) and saturates at large $\chill$ rather than vanishing, Eq.~\eqref{eq:premixedpeak}
+& Peak location and amplitude of $\mdotl$ over a sweep in $\chill$
+& Peak at $\gpv \approx 0.7$--$0.9$ over four decades of $\chill$ in \cite{MUELLER2020}; in \texttt{PDRs}, saturation and a peak at 0.70 against 0.67 at $\Zst$\\[11pt]
+\hline
+Alignment displaces radicals at $\mathcal{O}(1)$ and temperature at $\mathcal{O}(\betaL^{-1})$, Section~\ref{sec:fold}
+& Response of each to removal of the cross-dissipation rate
+& 50\% against 4\% reported in \cite{NOVOSELOV2021_1}; 3--33\% against at most 3\% in \texttt{PDRs}\\[11pt]
+\hline
+The layer is inclined along $\chizl / \chizz$, forming a chevron centered on $\Zst$ for the $\tanh$ closure, half-width $\Delta \gpv \le 0.26$
+& Contour of either source term in the $(Z, \gpv)$ plane
+& Extinction-side edge and radicals incline as predicted in \texttt{PDRs} (28 of 33 slopes)\\[11pt]
+\hline
+No advective displacement arises when $\Zst = 1 / 2$, so alignment acts there through the inclination alone, Eq.~\eqref{eq:contrast}
+& Sign of $\mathcal{C}$, which is fixed by stoichiometry
+& Established analytically, Section~\ref{sec:advect}; in \texttt{PDRs} the edge moves 11--33 times less at $\gamma = 0.011$ than at $0.89$\\[11pt]
+% \hline
+% For $\Zst\ne1/2$ the burning window translates in $\gpv$, anti-symmetrically in sign about stoichiometric, Eq.~\eqref{eq:advmag}
+% & Ignition and extinction locations in $\gpv$ at $s=+1$ and $s=-1$, for $\mathcal{R}\lessapprox30$
+% & Requires a fuel with $\Zst$ away from one half; both published studies were diluted to $\Zst=1/2$, where the effect vanishes\\[11pt]
+\hline
+Ignition and extinction occupy a transition of width $\ell$ rather than a sharp limit, Eq.~\eqref{eq:scales}
+& Resolution of $\gpv$ through the sign change of $\mdotl$
+& $\ell \approx 1.9$ ($1.7$--$2.2$) at the alignment conditions, consistent with the smooth source-term distributions reported\\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{table*}
+
+
+%%=====================================================================
+\section{Two-dimensional manifold solutions}
+\label{sec:pdrs}
+%%=====================================================================
+
+The predictions were tested against new solutions of the two-dimensional manifold equations computed with \texttt{PDRs} for three systems, namely the diluted hydrogen above ($\gamma = 0.011$), hydrogen diluted to 50\% by mass in nitrogen, and methane-air, with a reduced San Diego mechanism \cite{UCSD_MECH} for hydrogen and GRI-Mech~3.0 \cite{GRIMECH30} for methane, the last two with $\Zst = 0.055$ and $\gamma = 0.89$. Each is computed at a fixed $\chizz^{\mathrm{st}}$ below the one-dimensional extinction value, with the nonlinear reference (Section~S1 and Figs.~S1--S20 of the supplementary material). With the linear reference, which inherits the slope discontinuity of the equilibrium profile at $\Zst$, $\mdotl < 0$ along the whole column at $\Zst$, so the nonlinear reference is required rather than only convenient.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{PDRs_fields_const_H2_055.pdf}
+\caption{Two-dimensional solutions for the hydrogen with $\Zst = 0.055$ at $\chizz^{\mathrm{st}} = 426$~$\mathrm{[1/s]}$, without alignment (left) and with constant $a = +0.5$ (middle) and $a = -0.5$ (right), at $\mathcal{R} = 1$ (top) and $10$ (bottom). Red dashed: the inclination of Eq.~\eqref{eq:tilt}.}
+\label{fig:pdrs_fields}
+\end{figure*}
+
+Diffusion in progress variable moves the extinction-side edge of the burning window at $\Zst$ past the one-dimensional position in all three systems, the extension of burning of Eq.~\eqref{eq:twofifths}. Below the extinction value of $\chizz$, this edge is a simple zero of $\mdotl$, so the displacement is linear in $\chill$ (Fig.~\ref{fig:twofifths}), as the analysis gives away from the turning point; the $2 / 5$ exponent belongs to the turning point itself, where the zero is double, and the slope for the diluted hydrogen decreases through $2 / 5$ as the burning window narrows. With alignment imposed, the extinction-side edge inclines the predicted way in 28 of 33 fitted slopes (Fig.~\ref{fig:pdrs_fields}) and forms the chevron near $\Zst$, and the OH and H fields incline with the edge in every fit except on the rich side of the hydrogen flame with $\Zst = 0.055$, while temperature changes by at most 3\% against 3--33\% for the radicals. The upper edge moves the other way, through the cross-diffusion term of the reference species, which the inner problem does not contain. A constant alignment moves the extinction-side edge 11--33 times less at $\gamma = 0.011$ than at $\gamma = 0.89$, where the shift reverses with the sign of $a$ (Fig.~\ref{fig:pdrs_p5}). In the premixed limit, the peak of $\mdotl$ does not grow as $\sqrt{\chill}$ but saturates toward the state linear in $\gpv$, with the peak at $\gpv \approx 0.70$, close to the $1 - 2 / \beta = 0.67$ expected at $\Zst$.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{PDRs_P5_edge_shift.pdf}
+\caption{Shift of the edges of the burning window at $\Zst$ by alignment, at $\mathcal{R} = 1$ (left) and $10$ (right; $3$ for the diluted hydrogen).}
+\label{fig:pdrs_p5}
+\end{figure*}
+
+%%=====================================================================
+\section{Relation to existing regime analyses}
+\label{sec:regimes}
+%%=====================================================================
+
+Scholtissek et al.\ \cite{SCHOLTISSEK2015} performed a dominant-balance regime analysis of the one-dimensional flamelet equations with tangential-diffusion terms restored, identifying three regimes in terms of a reaction-zone thickness $\varepsilon = (\Delta Z)_\mathrm{rxn}$ and a curvature parameter $\nu_\beta = 1 / (\kappa_Z l_m)$ built on the curvature of the mixture fraction field and a mixing length. Their third regime, in which transport along mixture-fraction isosurfaces matters and the thermochemical state is not represented by a one-dimensional structure, is precisely the physical premise of a two-dimensional manifold. %Neither \cite{MUELLER2020} nor \cite{NOVOSELOV2021_1} cites that work, so the manifold model currently asserts its own necessity rather than deriving it.
+
+Linking to Eq.~\eqref{eq:xidef}, their $\varepsilon$ is the reaction-zone thickness in normalized mixture fraction, so $\varepsilon = (\Delta Z)_\mathrm{rxn} = \betaL^{-1} = 2 \Zst(1 - \Zst) / \beta$, and a quantity they treat as an empirical input is fixed by stoichiometry and activation energy. Their regime conditions then become statements about the layer Zel'dovich number and the mixture-fraction curvature, namely $\kappa_Z l_m > \betaL$ for the curvature-affected regime and $\kappa_Z l_m > \betaL^{3/2}$ for the multi-dimensional regime. The two-dimensional manifold is thus required where the mixture-fraction field is strongly curved on the scale of the mixing length, with a threshold that stiffens rapidly with $\betaL$ and therefore more sharply for hydrocarbons than for the diluted hydrogen on which the model has been demonstrated. Figure~\ref{fig:scholtissek} shows the criterion in these variables, together with the curvature each fuel requires to reach the multi-dimensional regime, namely $\kappa_Z l_m \gtrapprox 25$--$62$ for the diluted hydrogen system against $330$--$940$ for methane.
+
+\begin{figure}[!t]
+\hspace{-0.2cm}
+\includegraphics[width=1.035\linewidth]{Manifold_Asymptotics_Regime.pdf}
+\caption{The regime criterion of \cite{SCHOLTISSEK2015} expressed in the reaction-layer variables of Eq.~\eqref{eq:xidef}. Region I is the classical one-dimensional flamelet, II is curvature-affected, and III requires a two-dimensional manifold. Shaded bands mark the dimensionless curvature at which each fuel enters region III; the threshold rises as $\betaL^{\, 3/2}$, so the threshold is an order of magnitude more demanding for a hydrocarbon than for the diluted hydrogen.\label{fig:scholtissek}}
+\end{figure}
+
+The two analyses are complementary, with two caveats. The correspondence in Eq.~\eqref{eq:xidef} assumes that their normalization of mixture-fraction space matches the Burke--Schumann slope normalization used here. Additionally, their analysis stops at term ordering, with no inner solution, matching, or eigenvalue problem, so Eq.~\eqref{eq:xidef} indicates when a second coordinate is required, not what the structure resembles.
+%%=====================================================================
+\section{Range of validity}
+\label{sec:validity}
+%%=====================================================================
+
+The results above hold over different ranges, and it is worth separating them. The classification of Section~\ref{sec:type}, the completion of the square in Eq.~\eqref{eq:square}, and the inclination of Eq.~\eqref{eq:tilt} follow from the principal part of Eq.~\eqref{eq:manifold} alone. They require only that the three dissipation rates derive from a realizable scalar field, and are therefore independent of the chemistry, of the Lewis numbers, and of which reaction-layer regime governs a particular solution. The same is true of the expansion parameter. Here, $\betaL$ is fixed by the Burke--Schumann slopes, so $\betaL$ is altered by differential diffusion but not by the choice of reaction mechanism.
+
+The reaction-layer results carry the near-equilibrium assumption, which Section~\ref{sec:asym} shows is strained at $\gamma = 0.9$. The premixed-flame regime, in which the reaction zone is displaced to one side and propagates, is the natural alternative at extreme asymmetry. Which of the two governs extinction there determines the numerical coefficients in Table~\ref{tab:sweep} but not the form of Eq.~\eqref{eq:amplitude}, whose structure follows from the existence of a turning point and a zero mode rather than from the regime.
+
+The two-fifths scaling of Eq.~\eqref{eq:twofifths} is the most robust of the quantitative predictions, because the exponent follows from the quadratic nonlinearity and the linear sweep of the Damk\"ohler number alone and is independent of $\|\varphi\|^{2}$, of the normalization of the zero mode, and of the delocalization correction. The scaling is derived on the quasi-steady branches, where $\mdotl = 0$; through the transition itself $\mdotl$ is non-zero, and Eq.~\eqref{eq:mdotcrit} is the measure of when that is important, since the evolution term reaches the same order as the alignment term once $\mdotl$ exceeds roughly twice the geometric mean of the dissipation rates. At the published parameters, the two are comparable, so a measured exponent should be compared against the reduced model of Section~\ref{sec:painleve} before being compared against Eq.~\eqref{eq:twofifths}.
+
+The advective displacement of Eq.~\eqref{eq:advmag} is the most restricted result. It requires $\ell < 1$, which caps $\mathcal{R} \lessapprox 30$ for a hydrocarbon, and treats the advection as a perturbation of the three-term balance that fixes $\ell$. That treatment is quantitative wherever the pole responds linearly, which Fig.~\ref{fig:shift} places at $c \gtrapprox -0.6$ and so includes the rich side of a real fuel, and indicative on the lean side, where the sign and the order of magnitude survive but the precise percentage does not. Two further factors bound the accuracy of that treatment. First, the $\mathcal{O}(1)$ constant in $\|\varphi\|^{2}$ is set by the cut-off at the domain edge rather than by a formal matched expansion, and this constant carries roughly half the integral at the $\betaL$ of a real fuel, entering Eq.~\eqref{eq:advmag} through $\betaL / (2 \|\varphi\|^{2})$. Second, $|\mu|$ is determined to 15\%, against 0.3\% for $\alpha$, by the precision with which the turning point is located. The latter propagates to under 3\% in $\ell$ and leaves Eq.~\eqref{eq:advmag} unchanged. The sign chain of Eq.~\eqref{eq:csign} is free of all of this, depending only on the saturation $|\mathcal{C}| = 1$ and the sign of $a$.
+
+Finally, Eq.~\eqref{eq:xidef} converts the regime criterion of \cite{SCHOLTISSEK2015} into a statement about $\betaL$ and the mixture-fraction curvature, offered as a diagnostic to be evaluated with the $\kappa_Z$ and $l_m$ of future solutions.
+
+%%=====================================================================
+\section{Conclusions}
+\label{sec:concl}
+%%=====================================================================
+
+The two-dimensional manifold equations for multi-modal turbulent combustion have been analyzed in the limit of large activation energy. The principal results are as follows.
+\begin{enumerate}
+    \item The equations are uniformly elliptic for every realizable scalar field and degenerate to parabolic when the mixture fraction and progress variable gradients align. Hyperbolicity is unreachable, so a positive discriminant encountered in a computation diagnoses mutually inconsistent dissipation-rate closures rather than a physical regime. Realizability requires that the alignment constant in the model of \cite{NOVOSELOV2021_1} satisfy $|s| \le 1$, a bound not previously stated.
+    \item The expansion parameter is the layer Zel'dovich number $\betaL = \beta / [2 \Zst(1 - \Zst)]$, which exceeds the conventional Zel'dovich number by a factor of two at $\Zst = 1 / 2$ and by an order of magnitude for ordinary fuels. The inner operator completes the square exactly, so the cross-dissipation rate inclines the reaction layer along $\chizl / \chizz$ rather than introducing an independent balance. Two distinguished limits follow, an outer balance at $\mathcal{R} \sim 1$ and a reaction-layer balance at $\mathcal{R} \sim \betaL^{\, 2}$.
+    \item The asymptotically nonpremixed limit recovers Li\~n\'an's diffusion-flame regime, whose extinction turning point is reproduced to within 0.8\% of the established correlation across the full range of asymmetry. The asymmetry parameter is fixed by stoichiometry and is essentially zero for the diluted hydrogen systems on which the model has been demonstrated, so the advective displacement predicted here is absent.
+    \item The zero mode at the turning point is delocalized, so progress-variable diffusion regularizes the transition over the whole manifold at $\Zst = 1 / 2$, and over the lean span otherwise. The reduction is of first-Painlev\'e type and predicts that burning persists past the one-dimensional extinction limit over a range in progress variable scaling as $\chill^{2/5}$. The cross-dissipation rate and the evolution term enter this reduction similarly, as advection in progress variable, and balance when the generalized progress-variable source term reaches twice the geometric mean of the two dissipation rates.
+    \item In the premixed limit, the generalized progress-variable source term is not a flame-speed eigenvalue but is constrained pointwise by the reference species. The source term therefore peaks at $\gpv = 1 - 1 / \beta$, or $1 - 2 / \beta$ at stoichiometric, where both reactants are depleted together, and saturates at large $\chill$ rather than scaling as $\sqrt{\chill}$.
+    \item Two-dimensional manifold solutions for hydrogen and methane flames confirm the extension of burning by $\chill$, linear in $\chill$ below the extinction $\chizz$ as expected away from the turning point, the inclination of the extinction-side edge and of the radical fields, the larger sensitivity of radicals than of temperature, the absence of advective displacement at $\gamma \approx 0$, and the saturation of the premixed-limit source term.
+\end{enumerate}
+
+\section*{Declaration of competing interest}
+
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Michael D. Walker}: Conceptualization, Methodology, Investigation, Validation, Writing -- original draft. \textbf{Michael E. Mueller}: Methodology, Writing -- review \& editing, Supervision. 
+
+\section*{Acknowledgments}
+MDW thanks Professors Chung K. Law, Steven Cowley, and Vin\'{i}cius Duarte for their instruction in asymptotic methods.
+
+This material is based upon work supported by the U.S. Department of Energy, Office of Science, Office of Advanced Scientific Computing Research, Department of Energy Computational Science Graduate Fellowship under Award Number DE-SC0024386.
+
+The work presented was substantially performed using the Research Computing resources at Princeton University. This research also used resources of the National Energy Research Scientific Computing
+Center (NERSC) at Lawrence Berkeley National Laboratory, a Department of Energy Office of Science User Facility using NERSC award DDR-ERCAP0026889.
+
+% The views expressed herein do not necessarily represent the views of the U.S. Department of Energy or the United States Government.
+This report was prepared as an account of work sponsored by an agency of the United States Government. Neither the U.S. Government nor any agency thereof, nor any of their employees, makes any warranty, express or implied, or assumes any legal liability or responsibility for the accuracy, completeness, or usefulness of any information, apparatus, product, or process disclosed, or represents that its use would not infringe privately owned rights. Reference herein to any specific commercial product, process, or service by trade name, trademark, manufacturer, or otherwise does not necessarily constitute or imply its endorsement, recommendation, or favoring by the U.S. Government or any agency thereof. The views and opinions of authors expressed herein do not necessarily state or reflect those of the U.S. Government or any agency thereof.
+
+\section*{Appendix A. Supplementary data}
+Supplementary material related to this article can be found online
+at \texttt{\url{https://doi.org/10.1016/j.combustflame.2027.XXXXXX}}. The code library for this implementation is available at the repository: \texttt{\url{https://github.com/mw6136/manifold-asymptotics}}.
+
+\FloatBarrier
+
+\bibliographystyle{cnf-num}
+\bibliography{walker-cnf-manifold-asymptotics}
+
+\end{document}
