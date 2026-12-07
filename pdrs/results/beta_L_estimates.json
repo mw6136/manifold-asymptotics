@@ -1,0 +1,165 @@
+{
+ "inner": {
+  "h_E": 2.3423,
+  "Da_E": 0.84936,
+  "W_xi": 3.8752336854298726,
+  "h_prime_at_L": 1.0000038388355468
+ },
+ "h2dil": {
+  "chi": 1201.25,
+  "chi_extinguished": 1201.88,
+  "Zst": 0.494481,
+  "zeta": 0.4999390812780001,
+  "T_st": 1665.1841309675292,
+  "T_eq": 1663.2290133221968,
+  "T_E_at_Zst": 1145.216619605986,
+  "W_Z_heat_release": 0.36874781831830483,
+  "W_Z_heat_release_bounds": [
+   0.2638936284128929,
+   0.6326414467311977
+  ],
+  "W_Z_fuel": 0.25951366441825946,
+  "W_Z_fuel_bounds": [
+   0.34584996081964575,
+   0.6053636252379052
+  ],
+  "beta_L": {
+   "width_heat_release": 10.509170476189103,
+   "width_fuel": 14.93267683656202,
+   "deficit": 12.301000980234486
+  },
+  "beta_L_central": 12.301000980234486,
+  "beta_L_range": [
+   8.459911728902226,
+   15.68808702408019
+  ],
+  "beta": 6.149751128858207,
+  "T_a": 12490.816734859667,
+  "beta_range": [
+   4.229440497440356,
+   7.843087813827965
+  ],
+  "T_a_range": [
+   8590.455944894426,
+   15930.16863043777
+  ],
+  "model_checks": {
+   "deficit_over_T_st": 0.31225826723404115,
+   "h_E_over_beta": 0.3808772015193536,
+   "full_arrhenius": {
+    "T_a": 8590.455944894426,
+    "beta": 4.229440497440356,
+    "beta_L": 8.459911728902226
+   },
+   "branch": [
+    {
+     "chi": 1000.0,
+     "T_at_Zst": 1229.8171354621095,
+     "h0": 1.6310257754945072,
+     "beta": 5.114421921944679,
+     "beta_L_deficit": 10.230090251937542,
+     "beta_L_width_heat_release": 9.61928336674354,
+     "beta_L_width_fuel": 14.093104470444311
+    },
+    {
+     "chi": 1100.0,
+     "T_at_Zst": 1202.7407699612484,
+     "h0": 1.82936875042234,
+     "beta": 5.400499603519138,
+     "beta_L_deficit": 10.802315333527792,
+     "beta_L_width_heat_release": 9.862796211842893,
+     "beta_L_width_fuel": 14.352579064325232
+    },
+    {
+     "chi": 1150.0,
+     "T_at_Zst": 1185.0349081342843,
+     "h0": 1.971498381735691,
+     "beta": 5.605462170889462,
+     "beta_L_deficit": 11.212290418584908,
+     "beta_L_width_heat_release": 10.040192600172128,
+     "beta_L_width_fuel": 14.52450256872067
+    },
+    {
+     "chi": 1200.0,
+     "T_at_Zst": 1150.569139156938,
+     "h0": 2.2816513697214065,
+     "beta": 6.052824523018267,
+     "beta_L_deficit": 12.107124147096805,
+     "beta_L_width_heat_release": 10.429589514861075,
+     "beta_L_width_fuel": 14.858792689111134
+    },
+    {
+     "chi": 1201.25,
+     "T_at_Zst": 1145.216619605986,
+     "h0": 2.3423,
+     "beta": 6.149751128858207,
+     "beta_L_deficit": 12.301000980234486,
+     "beta_L_width_heat_release": 10.509170476189103,
+     "beta_L_width_fuel": 14.93267683656202
+    }
+   ],
+   "width_normalization": {
+    "heat_release": {
+     "per_volume": 10.509170476189103,
+     "per_mass": 11.524217150799922,
+     "per_mass_and_chi": 9.786776305201997
+    },
+    "fuel": {
+     "per_volume": 14.93267683656202,
+     "per_mass": 15.68808702408019,
+     "per_mass_and_chi": 14.425407036263667
+    }
+   },
+   "note": "one-step theory at beta ~ 6: the O(1/beta) terms are not small; the deficit estimate drifts along the burning branch, and the widths depend on the rate and its normalization"
+  },
+  "beta_L_turning_point_range": [
+   10.509170476189103,
+   14.93267683656202
+  ]
+ },
+ "z055": {
+  "Zst": 0.055436,
+  "zeta": 0.10472569980799999,
+  "T_st": 2477.4058631593866,
+  "T_eq": 2358.0757985802707,
+  "beta": 4.431348460860672,
+  "beta_L_central": 42.313858670650404,
+  "beta_L_range": [
+   29.10100648216701,
+   53.964998313262456
+  ],
+  "method": "activation temperature of the diluted hydrogen",
+  "cross_checks": {
+   "chi": 513.4766,
+   "T_E_at_Zst": 1261.613308826466,
+   "W_Z_heat_release": 0.12865120967799032,
+   "W_Z_fuel": 0.09132263461789203,
+   "beta_L_width_gamma0_layer": [
+    30.12201513790234,
+    42.434536647397955
+   ],
+   "beta_deficit_gamma09": 34.74414577943291,
+   "deficit": 1215.7925543329206,
+   "deficit_gamma09_at_beta": 9532.4649186103,
+   "note": "the gamma = 0 layer does not apply at gamma = 0.89; the gamma = 0.9 deficit gives a beta that hydrogen chemistry does not support"
+  }
+ },
+ "paper_estimate": {
+  "beta": [
+   5,
+   10
+  ],
+  "beta_L_h2dil": [
+   10,
+   20
+  ],
+  "beta_L_ch4": [
+   48,
+   96
+  ],
+  "T_a": [
+   10000.0,
+   20000.0
+  ]
+ }
+}

@@ -1,0 +1,34 @@
+# nits(length='cm', time='s', quantity='mol', act_energy='cal/mol')
+#
+# FlameMaster-format mechanism for PDRs, converted from UCSD_H2_reduced.yaml by mech2pdrs.py
+# on 2026-10-28.  Labels with 'f' are reversible (reverse rate from equilibrium).
+# Units: A [cm, mol, s], E [kJ/mol].  Fall-off: a/n/E = k0, ai/ni/Ei = k_inf.
+#
+let allowed atoms be n, h, o, c.
+
+1f:    H + O2 -> O + OH                             { a = 3.520000E+16 n = -7.000000E-01 E = 7.142000E+01 }   # H + O2 <=> O + OH
+2f:    H2 + O -> H + OH                             { a = 5.060000E+04 n = 2.670000E+00 E = 2.632000E+01 }   # H2 + O <=> H + OH
+3f:    H2 + OH -> H + H2O                           { a = 1.170000E+09 n = 1.300000E+00 E = 1.521001E+01 }   # H2 + OH <=> H + H2O
+4f:    H2O + O -> OH + OH                           { a = 7.600000E+00 n = 3.840000E+00 E = 5.347001E+01 }   # H2O + O <=> 2 OH
+5f:    H + H + M1 -> H2 + M1                        { a = 1.300000E+18 n = -1.000000E+00 E = 0.000000E+00 }   # 2 H + M <=> H2 + M
+6f:    H + OH + M1 -> H2O + M1                      { a = 4.000000E+22 n = -2.000000E+00 E = 0.000000E+00 }   # H + OH + M <=> H2O + M
+7f:    O + O + M1 -> O2 + M1                        { a = 6.170000E+15 n = -5.000000E-01 E = 0.000000E+00 }   # 2 O + M <=> O2 + M
+8f:    H + O + M1 -> OH + M1                        { a = 4.710000E+18 n = -1.000000E+00 E = 0.000000E+00 }   # H + O + M <=> OH + M
+9f:    O + OH + M1 -> HO2 + M1                      { a = 8.000000E+15 n = 0.000000E+00 E = 0.000000E+00 }   # O + OH + M <=> HO2 + M
+10f:   H + O2 + M2 -> HO2 + M2                      { ai = 4.650000E+12 ni = 4.400000E-01 Ei = 0.000000E+00 a = 5.750000E+19 n = -1.400000E+00 E = 0.000000E+00 fca = 5.000000E-01 fcta = 1.000000E-30 fcb = 5.000000E-01 fctb = 1.000000E+30 }   # H + O2 (+M) <=> HO2 (+M)
+11f:   H + HO2 -> OH + OH                           { a = 7.080000E+13 n = 0.000000E+00 E = 1.234280E+00 }   # H + HO2 <=> 2 OH
+12f:   H + HO2 -> H2 + O2                           { a = 1.660000E+13 n = 0.000000E+00 E = 3.443014E+00 }   # H + HO2 <=> H2 + O2
+13f:   H + HO2 -> H2O + O                           { a = 3.100000E+13 n = 0.000000E+00 E = 7.199995E+00 }   # H + HO2 <=> H2O + O
+14f:   HO2 + O -> O2 + OH                           { a = 2.000000E+13 n = 0.000000E+00 E = 0.000000E+00 }   # HO2 + O <=> O2 + OH
+15f:   HO2 + OH -> H2O + O2                         { a = 2.890000E+13 n = 0.000000E+00 E = -2.079992E+00 }   # HO2 + OH <=> H2O + O2
+16f:   OH + OH + M3 -> H2O2 + M3                    { ai = 7.400000E+13 ni = -3.700000E-01 Ei = 0.000000E+00 a = 2.300000E+18 n = -9.000000E-01 E = -7.119996E+00 fca = 2.650000E-01 fcta = 9.400000E+01 fcb = 7.350000E-01 fctb = 1.756000E+03 fcc = 1.000000E+00 fctc = 5.182000E+03 }   # 2 OH (+M) <=> H2O2 (+M)
+17f:   HO2 + HO2 -> H2O2 + O2                       { a = 3.020000E+12 n = 0.000000E+00 E = 5.799986E+00 }   # 2 HO2 <=> H2O2 + O2
+18f:   H + H2O2 -> H2 + HO2                         { a = 2.300000E+13 n = 0.000000E+00 E = 3.326301E+01 }   # H + H2O2 <=> H2 + HO2
+19f:   H + H2O2 -> H2O + OH                         { a = 1.000000E+13 n = 0.000000E+00 E = 1.500002E+01 }   # H + H2O2 <=> H2O + OH
+20f:   H2O2 + OH -> H2O + HO2                       { a = 7.080000E+12 n = 0.000000E+00 E = 5.999982E+00 }   # H2O2 + OH <=> H2O + HO2
+21f:   H2O2 + O -> HO2 + OH                         { a = 9.630000E+06 n = 2.000000E+00 E = 1.670002E+01 }   # H2O2 + O <=> HO2 + OH
+
+# Third-body efficiencies
+let M1 = 2.5 [H2] + 12 [H2O] + 1 [OTHER].
+let M2 = 2.5 [H2] + 16 [H2O] + 1 [OTHER].
+let M3 = 2 [H2] + 6 [H2O] + 1 [OTHER].

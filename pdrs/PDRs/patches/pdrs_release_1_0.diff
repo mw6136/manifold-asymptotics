@@ -1,0 +1,995 @@
+diff -ruN PDRs-Release-1_0/src/Makefile.in PDRs-Release-1_0-patched/src/Makefile.in
+--- PDRs-Release-1_0/src/Makefile.in	1969-12-31 19:00:00.000000000 -0500
++++ PDRs-Release-1_0-patched/src/Makefile.in	2026-10-29 11:58:33.367316361 -0400
+@@ -0,0 +1,36 @@
++# Makefile.in for GNU Fortran (gfortran), SUNDIALS 4.x with the Fortran 77
++# (FCMIX) interfaces, and no Intel MKL or CEQ (see src/ceq/ceq_system.f90 and
++# src/library/vml_shim.f90).  The Intel version is Makefile.in.example.
++
++# Directories
++HOMEDIR = $(shell pwd | sed -e 's/\/src.*//')
++LIBDIR  = $(HOMEDIR)/lib
++MODDIR  = $(HOMEDIR)/mod
++OBJDIR  = $(HOMEDIR)/obj
++BINDIR  = $(HOMEDIR)/bin
++VPATH   = $(LIBDIR) $(BINDIR) $(OBJDIR)
++
++# Compiler and archiver
++F90 = gfortran
++LD  = gfortran
++AR  = ar rcv
++RL  = ranlib
++
++# Compiler flags
++COMMON   = -ffree-line-length-none -fallow-argument-mismatch -fallow-invalid-boz -fopenmp -I$(HOMEDIR)/src/include
++LDFLAGS  = -fopenmp -lm
++MODFLAGS = -J$(MODDIR) -I$(MODDIR)
++DBGFLAGS = $(COMMON) -O0 -g -fcheck=all -fbacktrace -Wall
++OPTFLAGS = $(COMMON) -O3 -march=native
++
++# External libraries
++SUNDIALS_DIR ?= $(HOME)/opt/sundials
++SUNDIALS_LIB = -L$(SUNDIALS_DIR)/lib -L$(SUNDIALS_DIR)/lib64 \
++  -lsundials_fcvode -lsundials_fkinsol -lsundials_fnvecserial \
++  -lsundials_fsunlinsolband -lsundials_fsunmatrixband \
++  -lsundials_fsunlinsoldense -lsundials_fsunmatrixdense \
++  -lsundials_fsunlinsolspgmr \
++  -lsundials_cvode -lsundials_kinsol -lsundials_nvecserial \
++  -lsundials_sunlinsolband -lsundials_sunmatrixband \
++  -lsundials_sunlinsoldense -lsundials_sunmatrixdense \
++  -lsundials_sunlinsolspgmr -lsundials_sunnonlinsolnewton
+diff -ruN PDRs-Release-1_0/src/ceq/Makefile PDRs-Release-1_0-patched/src/ceq/Makefile
+--- PDRs-Release-1_0/src/ceq/Makefile	1969-12-31 19:00:00.000000000 -0500
++++ PDRs-Release-1_0-patched/src/ceq/Makefile	2026-10-29 11:58:33.367476443 -0400
+@@ -0,0 +1,22 @@
++include ../Makefile.in
++
++# Stand-in for CEQ (see ceq_system.f90).  To use CEQ itself, put its sources
++# here and use Makefile_ceq instead.
++F90FILES = ceq_system.f90
++LIBFILE = libceq.a
++
++OFILES = $(F90FILES:.f90=.o)
++MODFILES = $(F90FILES:.f90=.mod)
++
++.SUFFIXES: .o .f90
++
++$(LIBFILE):$(OFILES) Makefile
++	cd $(OBJDIR); $(AR) $(LIBDIR)/$(LIBFILE) $(OFILES); $(RL) $(LIBDIR)/$(LIBFILE)
++
++.f90.o:
++	$(F90) $(FLAGS) -c $*.f90 -o $(OBJDIR)/$*.o $(MODFLAGS)
++
++clean:
++	cd $(OBJDIR); rm -f $(OFILES)
++	cd $(MODDIR); rm -f $(MODFILES)
++	cd $(LIBDIR); rm -f $(LIBFILE)
+diff -ruN PDRs-Release-1_0/src/ceq/ceq_system.f90 PDRs-Release-1_0-patched/src/ceq/ceq_system.f90
+--- PDRs-Release-1_0/src/ceq/ceq_system.f90	1969-12-31 19:00:00.000000000 -0500
++++ PDRs-Release-1_0-patched/src/ceq/ceq_system.f90	2026-10-29 11:58:33.367431592 -0400
+@@ -0,0 +1,384 @@
++!==============================================================================!
++! ceq_system -- stand-in for the CEQ interface used by PDRs
++!
++! PDRs calls two routines of S. B. Pope's CEQ library:
++!
++!   ceq_sys_init(ns, ne, ncs, ng, E, CS, Bg, thermo, lu_op, diag, sys, iret)
++!   ceq_state(sys, N=..., p_Pa=..., N_h=..., T_h=..., N_eq=..., T_eq=...,
++!             stats=..., info=...)
++!
++! to obtain the adiabatic, isobaric equilibrium state that is the Lambda = 1
++! boundary condition of the manifold equations.  This module provides the same
++! two calls (and the keyword arguments PDRs uses) so that PDRs builds without
++! CEQ.  If you have CEQ, put its sources in src/ceq and use its own Makefile;
++! nothing else in PDRs changes.
++!
++! Method: ideal-gas Gibbs-function minimisation by the element-potential
++! (Lagrange multiplier) iteration of Gordon & McBride, NASA RP-1311 (1994),
++! Eqs. (2.24)-(2.26) and the step control of their Section 3.3, at fixed
++! temperature and pressure; the adiabatic temperature is found by a bracketed
++! secant/bisection (Illinois) iteration on the equilibrium enthalpy.
++!
++! Thermodynamic data follow CEQ's layout: thermo(k,1) is the switch
++! temperature, thermo(k,2:8) the NASA-7 coefficients below it and
++! thermo(k,9:15) those above it.  Reference pressure 1 atm.
++!==============================================================================!
++module ceq_system
++  use precision
++  implicit none
++  private
++  public :: sys_type, ceq_sys_init, ceq_state, ceq_tp
++
++  real(WP), parameter :: P_REF = 101325.0_WP      ! Pa
++  real(WP), parameter :: T_MIN = 200.0_WP, T_MAX = 6000.0_WP
++
++  type sys_type
++     integer :: ns = 0, ne = 0
++     real(WP), allocatable :: E(:,:)              ! (ns, ne) atoms of each element
++     real(WP), allocatable :: thermo(:,:)         ! (ns, 15)
++  end type sys_type
++
++contains
++
++  !---------------------------------------------------------------------------
++  subroutine ceq_sys_init(ns, ne, ncs, ng, Ein, CS, Bg, thermo, lu_op, diag, sys, iret)
++    integer, intent(in) :: ns, ne, ncs, ng
++    real(WP), intent(in) :: Ein(ns, ne)
++    integer, intent(in) :: CS(*)
++    real(WP), intent(in) :: Bg(*)
++    real(WP), intent(in) :: thermo(ns, 15)
++    integer :: lu_op, diag          ! accepted for compatibility, not used
++    type(sys_type), pointer :: sys
++    integer, intent(out) :: iret
++
++    allocate(sys)
++    sys%ns = ns
++    sys%ne = ne
++    allocate(sys%E(ns, ne), sys%thermo(ns, 15))
++    sys%E = Ein
++    sys%thermo = thermo
++    iret = 0
++    if (ncs /= 0 .or. ng /= 0) iret = -1   ! constrained equilibrium not supported
++  end subroutine ceq_sys_init
++
++  !---------------------------------------------------------------------------
++  ! Species properties (dimensionless): h/RT, s/R, cp/R, g/RT at T
++  pure subroutine nasa7(c, T, h, s, cp)
++    real(WP), intent(in) :: c(7), T
++    real(WP), intent(out) :: h, s, cp
++    cp = c(1) + T*(c(2) + T*(c(3) + T*(c(4) + T*c(5))))
++    h  = c(1) + T*(c(2)/2 + T*(c(3)/3 + T*(c(4)/4 + T*c(5)/5))) + c(6)/T
++    s  = c(1)*log(T) + T*(c(2) + T*(c(3)/2 + T*(c(4)/3 + T*c(5)/4))) + c(7)
++  end subroutine nasa7
++
++  pure subroutine props(sys, k, T, h, s, cp)
++    type(sys_type), intent(in) :: sys
++    integer, intent(in) :: k
++    real(WP), intent(in) :: T
++    real(WP), intent(out) :: h, s, cp
++    if (T > sys%thermo(k, 1)) then
++       call nasa7(sys%thermo(k, 9:15), T, h, s, cp)
++    else
++       call nasa7(sys%thermo(k, 2:8), T, h, s, cp)
++    end if
++  end subroutine props
++
++  !---------------------------------------------------------------------------
++  ! Enthalpy H/R [K * mol] of the mole numbers n at temperature T
++  function enthalpy_R(sys, n, T) result(HoR)
++    type(sys_type), intent(in) :: sys
++    real(WP), intent(in) :: n(:), T
++    real(WP) :: HoR, h, s, cp
++    integer :: k
++    HoR = 0.0_WP
++    do k = 1, sys%ns
++       if (n(k) /= 0.0_WP) then
++          call props(sys, k, T, h, s, cp)
++          HoR = HoR + n(k)*h*T
++       end if
++    end do
++  end function enthalpy_R
++
++  !---------------------------------------------------------------------------
++  ! Small dense solve A x = b (partial pivoting); A and b overwritten
++  subroutine gauss(m, A, b, ok)
++    integer, intent(in) :: m
++    real(WP), intent(inout) :: A(m, m), b(m)
++    logical, intent(out) :: ok
++    integer :: i, j, piv
++    real(WP) :: f, tmp(m), t
++    ok = .true.
++    do i = 1, m
++       piv = i - 1 + maxloc(abs(A(i:m, i)), 1)
++       if (abs(A(piv, i)) < tiny(1.0_WP)*1.0e10_WP) then
++          ok = .false.
++          return
++       end if
++       if (piv /= i) then
++          tmp = A(i, :); A(i, :) = A(piv, :); A(piv, :) = tmp
++          t = b(i); b(i) = b(piv); b(piv) = t
++       end if
++       do j = i + 1, m
++          f = A(j, i)/A(i, i)
++          if (f /= 0.0_WP) then
++             A(j, i:m) = A(j, i:m) - f*A(i, i:m)
++             b(j) = b(j) - f*b(i)
++          end if
++       end do
++    end do
++    do i = m, 1, -1
++       b(i) = (b(i) - sum(A(i, i+1:m)*b(i+1:m)))/A(i, i)
++    end do
++  end subroutine gauss
++
++  !---------------------------------------------------------------------------
++  ! Equilibrium at fixed T and p for element abundances b (moles of atoms).
++  ! n (in/out): species mole numbers; on entry a positive starting estimate
++  ! for the active species (zero or negative entries are re-initialised).
++  subroutine ceq_tp(sys, T, p, b, n, ok, iters)
++    type(sys_type), intent(in) :: sys
++    real(WP), intent(in) :: T, p, b(:)
++    real(WP), intent(inout) :: n(:)
++    logical, intent(out) :: ok
++    integer, intent(out), optional :: iters
++
++    integer, parameter :: MAXIT = 500
++    real(WP), parameter :: LOGTRACE = -18.420681_WP, LOGTRACE2 = -9.2103404_WP
++    logical :: active(sys%ns), elem(sys%ne)
++    integer :: ie(sys%ne), l, k, i, j, it, m, ns
++    real(WP) :: g(sys%ns), lnn(sys%ns), mu(sys%ns), dln(sys%ns)
++    real(WP) :: A(sys%ne+1, sys%ne+1), rhs(sys%ne+1)
++    real(WP) :: ntot, lntot, dlntot, lam, lam1, lam2, h, s, cp, bmax, bk, sumn, err, big
++    logical :: solved
++
++    ns = sys%ns
++    ok = .false.
++    bmax = maxval(abs(b))
++    if (bmax <= 0.0_WP) return
++    ! Active elements and species
++    elem = b > 1.0e-14_WP*bmax
++    l = 0
++    do k = 1, sys%ne
++       if (elem(k)) then
++          l = l + 1
++          ie(l) = k
++       end if
++    end do
++    do j = 1, ns
++       active(j) = .true.
++       do k = 1, sys%ne
++          if (.not. elem(k) .and. sys%E(j, k) /= 0.0_WP) active(j) = .false.
++       end do
++       if (all(sys%E(j, :) == 0.0_WP)) active(j) = .false.
++    end do
++    m = l + 1
++
++    ! Standard-state chemical potentials g/RT at T, plus ln(p/pref)
++    do j = 1, ns
++       if (active(j)) then
++          call props(sys, j, T, h, s, cp)
++          g(j) = h - s + log(p/P_REF)
++       end if
++    end do
++
++    ! Starting estimate: the caller's mole numbers if any are given (zeros
++    ! raised to a trace level), otherwise Gordon & McBride's 0.1/ns
++    where (.not. active) n = 0.0_WP
++    if (sum(n, mask=active) <= 0.0_WP) then
++       where (active) n = 0.1_WP/real(count(active), WP)
++    else
++       ntot = sum(n, mask=active)
++       where (active .and. n <= 1.0e-200_WP*ntot) n = 1.0e-200_WP*ntot
++    end if
++    ntot = sum(n, mask=active)
++    lntot = log(ntot)
++    lnn = -800.0_WP
++    where (active .and. n > 0.0_WP) lnn = log(n)
++
++    do it = 1, MAXIT
++       do j = 1, ns
++          if (active(j)) then
++             n(j) = exp(lnn(j))
++             mu(j) = g(j) + lnn(j) - lntot
++          end if
++       end do
++       ! Assemble Gordon & McBride Eqs. (2.24) and (2.26), gas phase only
++       A = 0.0_WP
++       rhs = 0.0_WP
++       do i = 1, l
++          bk = 0.0_WP
++          do j = 1, ns
++             if (.not. active(j)) cycle
++             if (sys%E(j, ie(i)) == 0.0_WP) cycle
++             bk = bk + sys%E(j, ie(i))*n(j)
++             do k = 1, l
++                A(i, k) = A(i, k) + sys%E(j, ie(i))*sys%E(j, ie(k))*n(j)
++             end do
++             rhs(i) = rhs(i) + sys%E(j, ie(i))*n(j)*mu(j)
++          end do
++          A(i, m) = bk
++          A(m, i) = bk
++          rhs(i) = rhs(i) + b(ie(i)) - bk
++       end do
++       sumn = sum(n, mask=active)
++       A(m, m) = sumn - exp(lntot)
++       rhs(m) = exp(lntot) - sumn + sum(n*mu, mask=active)
++       call gauss(m, A(1:m, 1:m), rhs(1:m), solved)
++       if (.not. solved) return
++       dlntot = rhs(m)
++       do j = 1, ns
++          if (.not. active(j)) cycle
++          dln(j) = -mu(j) + dlntot
++          do i = 1, l
++             dln(j) = dln(j) + sys%E(j, ie(i))*rhs(i)
++          end do
++       end do
++       ! Step control, Gordon & McBride Eqs. (3.1)-(3.3)
++       big = 5.0_WP*abs(dlntot)
++       lam2 = 1.0_WP
++       do j = 1, ns
++          if (.not. active(j)) cycle
++          if (lnn(j) - lntot > LOGTRACE) then
++             if (dln(j) > 0.0_WP) big = max(big, abs(dln(j)))
++          else if (dln(j) >= 0.0_WP .and. dln(j) - dlntot > 0.0_WP) then
++             lam2 = min(lam2, abs((-(lnn(j) - lntot) + LOGTRACE2)/(dln(j) - dlntot)))
++          end if
++       end do
++       lam1 = 1.0_WP
++       if (big > 2.0_WP) lam1 = 2.0_WP/big
++       lam = min(1.0_WP, lam1, lam2)
++       do j = 1, ns
++          if (active(j)) lnn(j) = max(lnn(j) + lam*dln(j), -800.0_WP)
++       end do
++       lntot = lntot + lam*dlntot
++       ! Convergence: Gordon & McBride Eqs. (3.5)-(3.6), tightened
++       err = 0.0_WP
++       sumn = 0.0_WP
++       do j = 1, ns
++          if (active(j)) then
++             err = err + exp(lnn(j))*abs(dln(j))
++             sumn = sumn + exp(lnn(j))
++          end if
++       end do
++       if (err/sumn < 1.0e-11_WP .and. abs(dlntot) < 1.0e-11_WP .and. lam == 1.0_WP) then
++          do j = 1, ns
++             if (active(j)) n(j) = exp(lnn(j))
++          end do
++          ok = .true.
++          if (present(iters)) iters = it
++          return
++       end if
++    end do
++    if (present(iters)) iters = MAXIT
++  end subroutine ceq_tp
++
++  !---------------------------------------------------------------------------
++  ! Equilibrium state.  With T given: fixed T and p.  Otherwise fixed
++  ! enthalpy (that of N_h at T_h, or HoR) and p.
++  subroutine ceq_state(sys, N, p_atm, p_Pa, p_cgs, N_h, T_h, HoR, T, N_eq, T_eq, HoR_eq, stats, info)
++    type(sys_type), pointer :: sys
++    real(WP), intent(in) :: N(:)
++    real(WP), intent(in), optional :: p_atm, p_Pa, p_cgs, T_h, HoR, T
++    real(WP), intent(in), optional :: N_h(:)
++    real(WP), intent(out), optional :: N_eq(:), T_eq, HoR_eq, stats(:)
++    integer, intent(out), optional :: info
++
++    real(WP) :: p, b(sys%ne), n0(sys%ns), nh(sys%ns), ntp(sys%ns), Htarget, Th
++    real(WP) :: Ta, Tb, fa, fb, Tc, fc, Tnew, fnew
++    real(WP) :: na(sys%ns), nb(sys%ns)
++    integer :: k, it, side
++    logical :: ok
++
++    ! Copy inputs first: PDRs passes the same variable as T_h and T_eq
++    n0 = N(1:sys%ns)
++    if (present(N_h)) then
++       nh = N_h(1:sys%ns)
++    else
++       nh = n0
++    end if
++    Th = 300.0_WP
++    if (present(T_h)) Th = T_h
++    p = P_REF
++    if (present(p_atm)) p = p_atm*P_REF
++    if (present(p_Pa))  p = p_Pa
++    if (present(p_cgs)) p = 0.1_WP*p_cgs
++    if (present(stats)) stats = 0.0_WP
++    if (present(info)) info = 0
++
++    do k = 1, sys%ne
++       b(k) = sum(sys%E(:, k)*n0)
++    end do
++
++    if (present(T)) then
++       ntp = 0.0_WP
++       call ceq_tp(sys, T, p, b, ntp, ok)
++       if (.not. ok .and. present(info)) info = -2
++       if (present(N_eq)) N_eq(1:sys%ns) = ntp
++       if (present(T_eq)) T_eq = T
++       if (present(HoR_eq)) HoR_eq = enthalpy_R(sys, ntp, T)
++       return
++    end if
++
++    if (present(HoR)) then
++       Htarget = HoR
++    else
++       Htarget = enthalpy_R(sys, nh, Th)
++    end if
++
++    ! Bracket the adiabatic temperature: H_eq(T) - Htarget changes sign
++    Ta = 250.0_WP
++    na = 0.0_WP
++    call ceq_tp(sys, Ta, p, b, na, ok)
++    fa = enthalpy_R(sys, na, Ta) - Htarget
++    Tb = 4000.0_WP
++    nb = 0.0_WP
++    call ceq_tp(sys, Tb, p, b, nb, ok)
++    fb = enthalpy_R(sys, nb, Tb) - Htarget
++    if (fb < 0.0_WP) then
++       Tb = T_MAX
++       nb = 0.0_WP
++       call ceq_tp(sys, Tb, p, b, nb, ok)
++       fb = enthalpy_R(sys, nb, Tb) - Htarget
++    end if
++    if (fa > 0.0_WP .or. fb < 0.0_WP) then
++       if (present(info)) info = -3
++       if (present(N_eq)) N_eq(1:sys%ns) = n0
++       if (present(T_eq)) T_eq = Th
++       return
++    end if
++
++    ! Illinois (modified regula falsi) iteration
++    side = 0
++    ntp = nb
++    do it = 1, 200
++       Tnew = (Ta*fb - Tb*fa)/(fb - fa)
++       if (Tnew <= min(Ta, Tb) .or. Tnew >= max(Ta, Tb)) Tnew = 0.5_WP*(Ta + Tb)
++       ntp = merge(na, nb, abs(Tnew - Ta) < abs(Tnew - Tb))
++       call ceq_tp(sys, Tnew, p, b, ntp, ok)
++       if (.not. ok) then
++          ntp = 0.0_WP
++          call ceq_tp(sys, Tnew, p, b, ntp, ok)
++       end if
++       fnew = enthalpy_R(sys, ntp, Tnew) - Htarget
++       if (abs(fnew) <= 1.0e-7_WP*sum(abs(n0)) .or. abs(Tb - Ta) < 1.0e-9_WP) exit
++       if (fnew > 0.0_WP) then
++          Tb = Tnew; fb = fnew; nb = ntp
++          if (side == -1) fa = 0.5_WP*fa
++          side = -1
++       else
++          Ta = Tnew; fa = fnew; na = ntp
++          if (side == 1) fb = 0.5_WP*fb
++          side = 1
++       end if
++    end do
++    Tc = Tnew
++    fc = fnew
++    if (present(N_eq)) N_eq(1:sys%ns) = ntp
++    if (present(T_eq)) T_eq = Tc
++    if (present(HoR_eq)) HoR_eq = fc + Htarget
++    if (present(stats)) then
++       if (size(stats) >= 1) stats(1) = real(it, WP)
++    end if
++  end subroutine ceq_state
++
++end module ceq_system
+diff -ruN PDRs-Release-1_0/src/chemistry/mech.f90 PDRs-Release-1_0-patched/src/chemistry/mech.f90
+--- PDRs-Release-1_0/src/chemistry/mech.f90	2026-10-29 11:58:33.356569257 -0400
++++ PDRs-Release-1_0-patched/src/chemistry/mech.f90	2026-10-29 11:58:33.367557624 -0400
+@@ -341,8 +341,8 @@
+        if (index1.ne.0) buffer(index1:) = ''
+ 
+        ! Remove portion of mech
+-       if (index(buffer,'/*')) skip = .true.
+-       if (index(buffer,'*/')) then
++       if (index(buffer,'/*') > 0) skip = .true.
++       if (index(buffer,'*/') > 0) then
+           skip = .false.
+           buffer = ''
+        end if
+diff -ruN PDRs-Release-1_0/src/core/maniL.f90 PDRs-Release-1_0-patched/src/core/maniL.f90
+--- PDRs-Release-1_0/src/core/maniL.f90	2026-10-29 11:58:33.357853171 -0400
++++ PDRs-Release-1_0-patched/src/core/maniL.f90	2026-10-29 11:58:33.367973499 -0400
+@@ -822,7 +822,7 @@
+      ! Set additional CVODE options
+      call parser_is_defined('End time',fixed_end)
+      if (fixed_end) then
+-        call parser_read('End_time',t_end)
++        call parser_read('End time',t_end)   ! release read 'End_time' but tested for 'End time'
+      else
+         t_end = 10.0_WP/max(dissrate_ref,1.0e-4_WP)
+      end if
+diff -ruN PDRs-Release-1_0/src/core/maniZ.f90 PDRs-Release-1_0-patched/src/core/maniZ.f90
+--- PDRs-Release-1_0/src/core/maniZ.f90	2026-10-29 11:58:33.358018237 -0400
++++ PDRs-Release-1_0-patched/src/core/maniZ.f90	2026-10-29 11:58:33.367856076 -0400
+@@ -40,7 +40,7 @@
+   real(WP), dimension(10) :: rout
+   real(WP), dimension(:), pointer :: yscale, fscale, constr
+   integer :: kinerr
+-  integer :: key, globalstrat
++  integer :: key, globalstrat, kin_maxit
+ 
+   ! CVODE variables
+   integer(8), dimension(25) :: cv_iout
+@@ -554,6 +554,8 @@
+ 
+      ! Set KINSOL options
+      globalstrat = 1 ! Variable lambda
++     ! added: 0 = plain Newton (no line search), 1 = line search (default)
++     call parser_read('KINSOL global strategy',globalstrat,1)
+ 
+      ! Allocate memory for the KINSOL scalings
+      allocate(yscale((NSpecies+1)*NZ))
+@@ -570,7 +572,8 @@
+      end if
+ 
+      ! Set KINSOL options
+-     call FKINSETIIN("MAX_NITERS",10000,kinerr)
++     call parser_read('KINSOL maximum iterations',kin_maxit,10000)
++     call FKINSETIIN("MAX_NITERS",int(kin_maxit,8),kinerr)   ! FCMIX expects a C long
+ 
+      ! Initialize KINSOL
+      call FKININIT(iout,rout,kinerr)
+@@ -636,8 +639,10 @@
+ 
+   integer :: p,s
+   real(WP), dimension(NZ*(NSpecies+1)) :: sol
+-  real(WP) :: time
+-  logical :: fixed_end
++  real(WP), dimension(:), allocatable :: sol0
++  real(WP) :: time, scale_floor
++  logical :: fixed_end, init_transient
++  integer :: attempts, max_attempts
+ 
+   ! Reset to the initial guess
+   do p=1,NZ
+@@ -685,10 +690,48 @@
+         end do
+      end if
+ 
++     ! Options added: skip the first pseudo-transient (continuation from a
++     ! converged start profile), limit the number of attempts, and recompute
++     ! the KINSOL scalings from the state handed to KINSOL with a floor on the
++     ! species maxima (a zero maximum gave an infinite fscale, a trace maximum
++     ! in the initial guess an unattainable tolerance)
++     call parser_read('Initial transient',init_transient,.true.)
++     call parser_read('Maximum steady attempts',max_attempts,huge(1))
++     call parser_read('Scaling floor',scale_floor,1.0e-60_WP)
++     allocate(sol0(NZ*(NSpecies+1)))
++     attempts = 0
+      do
+-        call maniZ_steadyfailed(sol)
++        if (attempts.gt.0 .or. init_transient) call maniZ_steadyfailed(sol)
++        do p=1,NZ
++           do s=1,NSpecies
++              Y(s,p) = sol((p-1)*(NSpecies+1)+s)
++           end do
++           temperature(p) = sol(p*(NSpecies+1))
++        end do
++        do p=1,NZ
++           do s=1,NSpecies
++              yscale((p-1)*(NSpecies+1)+s) = 1.0_WP/max(maxval(Y(s,:)),scale_floor)
++           end do
++           yscale(p*(NSpecies+1)) = 1.0_WP/maxval(temperature)
++        end do
++        if (dissrate_st.ne.0.0_WP) then
++           do p=1,NZ
++              do s=1,NSpecies
++                 fscale((p-1)*(NSpecies+1)+s) = 1.0_WP/(dissrate(p)*max(maxval(Y(s,:)),scale_floor)*real(NZ**2,WP))
++              end do
++              fscale((p)*(NSpecies+1)) = 1.0_WP/(dissrate(p)*maxval(temperature(:))*real(NZ**2,WP))
++           end do
++        end if
++        sol0 = sol
+         call FKINSOL(sol, globalstrat, yscale, fscale, kinerr)
++        attempts = attempts + 1
++        if (verbose) print*, 'KINSOL attempt ', attempts, ' returned flag ', kinerr
+         if (kinerr.eq.0 .or. kinerr.eq.1) exit
++        sol = sol0
++        if (attempts.ge.max_attempts) then
++           print*, 'maniZ: no steady solution after ', attempts, ' attempts'
++           stop 3
++        end if
+      end do
+   else
+      ! Reinitialize CVODE
+@@ -784,11 +827,18 @@
+ 
+   real(WP), dimension(NZ*(NSpecies+1)), intent(inout) :: sol
+   real(WP) :: time
++  logical :: fixed_transient
+ 
+   ! Run CVODE
+   time = 0.0_WP
+   call FCVREINIT(time, sol, abstoltype, rtol, atol, cverr)
+-  t_end = 10.0_WP/dissrate_st
++  ! added: 'Transient time' overrides the pseudo-time span before each KINSOL attempt
++  call parser_is_defined('Transient time',fixed_transient)
++  if (fixed_transient) then
++     call parser_read('Transient time',t_end)
++  else
++     t_end = 10.0_WP/dissrate_st
++  end if
+   call FCVSETRIN("STOP_TIME",t_end,cverr)
+   do
+      itask = 2
+diff -ruN PDRs-Release-1_0/src/core/maniZL.f90 PDRs-Release-1_0-patched/src/core/maniZL.f90
+--- PDRs-Release-1_0/src/core/maniZL.f90	2026-10-29 11:58:33.358382625 -0400
++++ PDRs-Release-1_0-patched/src/core/maniZL.f90	2026-10-29 11:58:33.367799555 -0400
+@@ -39,6 +39,15 @@
+   ! Cross dissipation rate angle
+   real(WP) :: dissrate_cross
+ 
++  ! Alignment model: 'constant' (a = Scalar dissipation rate CROSS) or
++  ! 'tanh' (Novoselov et al. 2021, Eq. 48: a = s tanh(2 (Zst - Z) / dZ),
++  ! s = Scalar dissipation rate CROSS, dZ = Alignment width, default
++  ! Zst (1 - Zst))
++  character(len=str_medium) :: cross_model
++  logical :: constrain_ref
++  real(WP) :: cross_width
++  real(WP) :: upwind_smooth, upwind_scale
++
+   ! Dissipation rate profiles
+   real(WP), dimension(:,:), pointer :: chizz, chill, chizl
+ 
+@@ -57,7 +66,7 @@
+   real(WP), dimension(10) :: rout
+   real(WP), dimension(:), pointer :: yscale, fscale, constr
+   integer :: kinerr
+-  integer :: key, globalstrat
++  integer :: key, globalstrat, kin_maxit
+ 
+   ! CVODE variables
+   integer(8), dimension(25) :: cv_iout ! was 25
+@@ -284,13 +293,17 @@
+     use parser
+ 
+     integer :: p,q,s
+-    character(len=str_medium) :: filename
++    character(len=str_long) :: filename   ! was str_medium: paths over 128 characters were silently truncated
+     integer :: ifile,ierr
+     real(WP) :: tmp1,tmp2,tmp3,tmp4,tmp5,tmp6,tmp7,tmp8,tmp9
+ 
+     call parser_read('Start profile',filename)
+     ifile = iopen()
+-    open(ifile,file=filename,form="formatted",iostat=ierr)
++    open(ifile,file=filename,form="formatted",status="old",iostat=ierr)
++    if (ierr.ne.0) then
++       print*, 'maniZL: cannot open the start profile ', trim(filename)
++       stop 2
++    end if
+     read(ifile,'(a)')
+     do q=0,NL+1
+        do p=0,NZ+1
+@@ -413,7 +426,11 @@
+ 
+     real(WP) :: alignment
+ 
+-    alignment = dissrate_cross
++    if (trim(cross_model).eq.'tanh') then
++       alignment = dissrate_cross*tanh(2.0_WP*(mixfrac_st - Z)/cross_width)
++    else
++       alignment = dissrate_cross
++    end if
+ 
+     call maniZL_computemixfracdissrate(chi_z, Z, L)
+     call maniZL_computelambdadissrate(chi_l, Z, L)
+@@ -435,12 +452,12 @@
+     real(WP), dimension(NSpecies) :: conc
+     real(WP), dimension(NReactions) :: w,wb
+     real(WP) :: molarmass,density,spec_molarmass,h,cp,num,denom,lambdasrc
+-    real(WP) :: rhs_yref_tmp
++    real(WP) :: rhs_yref_tmp, wup, dref
+     real(WP), dimension(-1:1,-1:1) :: lambdaY
+     real(WP), dimension(-1:1,-1:1) :: cparray
+ 
+ 
+-    !$OMP PARALLEL DO COLLAPSE(2) SCHEDULE(dynamic) PRIVATE(p,q,j,k,i1,i2,src,conc,w,wb,molarmass,density,spec_molarmass,h,cp,num,denom,lambdasrc,cparray,lambdaY,rhs_yref_tmp)
++    !$OMP PARALLEL DO COLLAPSE(2) SCHEDULE(dynamic) PRIVATE(p,q,j,k,i1,i2,src,conc,w,wb,molarmass,density,spec_molarmass,h,cp,num,denom,lambdasrc,cparray,lambdaY,rhs_yref_tmp,upwindsign,wup,dref)
+ 
+     do q=1,NL
+ 
+@@ -509,6 +526,20 @@
+          lambdasrc = lambdasrc + chizl(p,q) * sum(derivZL(p,q,:,:)*lambdaY(:,:))
+          lambdasrc = lambdasrc + chill(p,q)/2.0_WP * sum(derivL2(q,:)*lambdaY(0,-1:1))
+ 
++          if (upwind_smooth.gt.0.0_WP) then
++             ! added option: blend backward/forward differences smoothly across mdotL = 0
++             ! (weight 1/2(1+tanh(N/N0)), N the numerator of mdotL), so the residual is
++             ! differentiable where mdotL changes sign; pure upwinding for |N| >> N0
++             wup = 0.5_WP*(1.0_WP + tanh(lambdasrc/upwind_scale))
++             dref = wup*sum(derivL1U(q,:,1)*lambdaY(0,:)) + (1.0_WP-wup)*sum(derivL1U(q,:,-1)*lambdaY(0,:))
++             lambdasrc = lambdasrc/dref
++             do j=1,NSpecies
++                rhs(j,p,q) = rhs(j,p,q) - lambdasrc*(wup*sum(derivL1U(q,:,1)*massfracs(j,p,q-1:q+1)) + &
++                     (1.0_WP-wup)*sum(derivL1U(q,:,-1)*massfracs(j,p,q-1:q+1)))
++             end do
++             rhs(NSpecies+1,p,q) = rhs(NSpecies+1,p,q) - lambdasrc*(wup*sum(derivL1U(q,:,1)*temp(p,q-1:q+1)) + &
++                  (1.0_WP-wup)*sum(derivL1U(q,:,-1)*temp(p,q-1:q+1)))
++          else
+           ! Upwinded
+           if (lambdasrc.ge.0) then
+              upwindsign = 1
+@@ -520,6 +551,7 @@
+              rhs(j,p,q) = rhs(j,p,q) - lambdasrc*sum(derivL1U(q,:,upwindsign)*massfracs(j,p,q-1:q+1))
+           end do
+           rhs(NSpecies+1,p,q) = rhs(NSpecies+1,p,q) - lambdasrc*sum(derivL1U(q,:,upwindsign)*temp(p,q-1:q+1))
++          end if
+ 
+ 
+           ! Diffusion -- Mixture Fraction
+@@ -731,7 +763,7 @@
+   integer :: spec_index
+   procedure(FKFUN_INTERFACE) :: FKFUN_ZL
+   procedure(FCVFUN_INTERFACE) :: FCVFUN_ZL
+-  logical :: weights_def, enforce_bcs
++  logical :: weights_def, enforce_bcs, reset_ref
+   character(len=18) :: solver
+ 
+   ! Verbose or not?
+@@ -863,6 +895,24 @@
+      call species_getindex(trim(adjustl(lambda_name(1))),lambda_spec(1))
+   end if
+ 
++  ! Optionally reset the reference species to the linear reference between the
++  ! unburned (L=0) and equilibrium (L=1) rows, e.g. after interpolating a start
++  ! profile onto a new grid (added; default keeps the original behavior)
++  call parser_read('Reset reference species',reset_ref,.false.)
++  if (reset_ref .and. lambda_num.eq.1) then
++     do q=1,NL
++        do p=1,NZ
++           Y(lambda_spec(1),p,q) = Y(lambda_spec(1),p,0) + lambda(q)*(Y(lambda_spec(1),p,NL+1)-Y(lambda_spec(1),p,0))
++           initial((q-1)*NZ*(NSpecies+1)+(p-1)*(NSpecies+1)+lambda_spec(1)) = Y(lambda_spec(1),p,q)
++        end do
++     end do
++  end if
++
++  ! The reference-species residual is identically zero (its equation defines
++  ! mdotL), which leaves KINSOL with a singular Jacobian.  Optionally replace
++  ! it by the constraint Y_ref = initial Y_ref (added; default off)
++  call parser_read('Constrain reference species',constrain_ref,.false.)
++
+   ! Steady solver or unstead?
+   call parser_read('Use steady',use_steady,.false.)
+ 
+@@ -904,6 +954,8 @@
+ 
+      ! Set KINSOL options
+      globalstrat = 1 ! Variable lambda
++     ! added: 0 = plain Newton (no line search), 1 = line search (default)
++     call parser_read('KINSOL global strategy',globalstrat,1)
+ 
+      ! Allocate memory for the KINSOL scalings
+      allocate(yscale((NSpecies+1)*NZ*NL))
+@@ -920,7 +972,8 @@
+      end if
+ 
+      ! Set KINSOL options
+-     call FKINSETIIN("MAX_NITERS",10000,kinerr)
++     call parser_read('KINSOL maximum iterations',kin_maxit,10000)
++     call FKINSETIIN("MAX_NITERS",int(kin_maxit,8),kinerr)   ! FCMIX expects a C long
+ 
+      ! Initialize KINSOL
+      call FKININIT(iout, rout, kinerr)
+@@ -990,8 +1043,12 @@
+ 
+   integer :: p,q,s
+   real(WP), dimension(NZ*NL*(NSpecies+1)) :: sol
+-  real(WP) :: time
+-  logical :: fixed_end
++  real(WP), dimension(:), allocatable :: sol0
++  real(WP) :: time, scale_floor
++  logical :: fixed_end, init_transient
++  integer :: attempts, max_attempts
++
++  allocate(sol0(NZ*NL*(NSpecies+1)))
+ 
+   ! Reset to the initial guess
+   do q=1,NL
+@@ -1007,6 +1064,13 @@
+   call parser_read('Scalar dissipation rate Z',dissrate_st)
+   call parser_read('Scalar dissipation rate L',dissrate_ref)
+   call parser_read('Scalar dissipation rate CROSS',dissrate_cross)
++  call parser_read('Cross dissipation model',cross_model,'constant')
++  call parser_read('Alignment width',cross_width,mixfrac_st*(1.0_WP-mixfrac_st))
++  if (verbose) print*, 'Alignment model: ', trim(cross_model), ', s or a = ', dissrate_cross
++  ! added: optional smoothing of the upwind switch (dimensionless; 0 = release behaviour)
++  call parser_read('Upwind smoothing',upwind_smooth,0.0_WP)
++  upwind_scale = max(upwind_smooth*max(dissrate_st,dissrate_ref)*maxval(Y(lambda_spec(1),:,NL+1)),tiny(1.0_WP))
++  if (verbose .and. upwind_smooth.gt.0.0_WP) print*, 'Upwind smoothing scale: ', upwind_scale
+ 
+   ! Compute the dissipation rate profiles
+   do q=0,NL+1
+@@ -1055,10 +1119,50 @@
+         end do
+      end if
+ 
++     call parser_read('Initial transient',init_transient,.true.)
++     call parser_read('Maximum steady attempts',max_attempts,huge(1))
++     call parser_read('Scaling floor',scale_floor,1.0e-60_WP)
++     attempts = 0
+      do
+-        call maniZL_steadyfailed(sol)
++        if (attempts.gt.0 .or. init_transient) call maniZL_steadyfailed(sol)
++        ! KINSOL scalings from the state handed to KINSOL (added), floored
++        do q=1,NL
++           do p=1,NZ
++              do s=1,NSpecies
++                 Y(s,p,q) = sol((q-1)*NZ*(NSpecies+1)+(p-1)*(NSpecies+1)+s)
++              end do
++              temperature(p,q) = sol((q-1)*NZ*(NSpecies+1)+p*(NSpecies+1))
++           end do
++        end do
++        do q=1,NL
++           do p=1,NZ
++              do s=1,NSpecies
++                 yscale((q-1)*NZ*(NSpecies+1)+(p-1)*(NSpecies+1)+s) = 1.0_WP/max(maxval(Y(s,:,:)),scale_floor)
++              end do
++              yscale((q-1)*NZ*(NSpecies+1)+p*(NSpecies+1)) = 1.0_WP/maxval(temperature)
++           end do
++        end do
++        if (dissrate_st.ne.0.0_WP .or. dissrate_ref.ne.0.0_WP) then
++           do q=1,NL
++              do p=1,NZ
++                 do s=1,NSpecies
++                    fscale((q-1)*NZ*(NSpecies+1)+(p-1)*(NSpecies+1)+s) = 1.0_WP/max(chizz(p,q)*max(maxval(Y(s,:,:)),scale_floor)*real(NZ,WP)**2,chill(p,q)*max(maxval(Y(s,:,:)),scale_floor)*real(NL,WP)**2)
++                 end do
++                 fscale((q-1)*NZ*(NSpecies+1)+p*(NSpecies+1)) = 1.0_WP/max(chizz(p,q)*maxval(temperature)*real(NZ,WP)**2,chill(p,q)*maxval(temperature)*real(NL,WP)**2)
++              end do
++           end do
++        end if
++        sol0 = sol
+         call FKINSOL(sol, globalstrat, yscale, fscale, kinerr)
++        attempts = attempts + 1
++        if (verbose) print*, 'KINSOL attempt ', attempts, ' returned flag ', kinerr
+         if (kinerr.eq.0 .or. kinerr.eq.1) exit
++        ! restart the pseudo-transient from the state before this attempt
++        sol = sol0
++        if (attempts.ge.max_attempts) then
++           print*, 'maniZL: no steady solution after ', attempts, ' attempts'
++           stop 3
++        end if
+      end do
+   else
+      ! Reinitialize CVODE
+@@ -1241,11 +1345,18 @@
+ 
+   real(WP), dimension((NSpecies+1)*NZ*NL), intent(inout) :: sol
+   real(WP) :: time
++  logical :: fixed_transient
+ 
+   ! Run CVODE
+   time = 0.0_WP
+   call FCVREINIT(time, sol, abstoltype, rtol, atol, cverr)
+-  t_end = 10.0_WP/max(dissrate_st,dissrate_ref,1.0e-4_WP)
++  ! added: 'Transient time' overrides the pseudo-time span before each KINSOL attempt
++  call parser_is_defined('Transient time',fixed_transient)
++  if (fixed_transient) then
++     call parser_read('Transient time',t_end)
++  else
++     t_end = 10.0_WP/max(dissrate_st,dissrate_ref,1.0e-4_WP)
++  end if
+   call FCVSETRIN("STOP_TIME",t_end,cverr)
+   do
+      itask = 2
+@@ -1307,7 +1418,8 @@
+ 
+   real(WP), dimension((NSpecies+1)*NZ*NL), intent(inout) :: sol, solres
+   integer, intent(inout) :: kinerr_loc
+-  integer :: s,p,q
++  integer :: s,p,q,i,j
++  real(WP) :: cval
+ 
+   ! Transfer the solution from the KINSOL array
+   do q=1,NL
+@@ -1349,6 +1461,24 @@
+      end do
+   end do
+ 
++  ! Replace the rows of the first reference species by c - c(initial), c = sum_j w_j Y_ref,j the
++  ! weighted reference (the equation of c is the definition of mdotL, so c keeps its initial value;
++  ! with one reference species this is Y_ref - Y_ref(initial)), scaled like a diffusion term.  The
++  ! other reference species keep their own equations.
++  if (constrain_ref) then
++     s = lambda_spec(1)
++     do q=1,NL
++        do p=1,NZ
++           i = (q-1)*NZ*(NSpecies+1)+(p-1)*(NSpecies+1)
++           cval = 0.0_WP
++           do j=1,lambda_num
++              cval = cval + lambda_weights(j)*(sol(i+lambda_spec(j)) - initial(i+lambda_spec(j)))
++           end do
++           solres(i+s) = cval/lambda_weights(1) * max(chizz(p,q)*real(NZ,WP)**2, chill(p,q)*real(NL,WP)**2, 1.0_WP)
++        end do
++     end do
++  end if
++
+   kinerr_loc = 0
+ 
+   return
+diff -ruN PDRs-Release-1_0/src/include/mkl_vml.fi PDRs-Release-1_0-patched/src/include/mkl_vml.fi
+--- PDRs-Release-1_0/src/include/mkl_vml.fi	1969-12-31 19:00:00.000000000 -0500
++++ PDRs-Release-1_0-patched/src/include/mkl_vml.fi	2026-10-29 11:58:33.367289665 -0400
+@@ -0,0 +1,3 @@
++! Placeholder for Intel MKL's mkl_vml.fi.  PDRs uses one VML routine,
++! VDERFCINV (inverse complementary error function); without MKL it is
++! provided by src/library/vml_shim.f90 and needs no interface block.
+diff -ruN PDRs-Release-1_0/src/library/Makefile PDRs-Release-1_0-patched/src/library/Makefile
+--- PDRs-Release-1_0/src/library/Makefile	2026-10-29 11:58:33.359309230 -0400
++++ PDRs-Release-1_0-patched/src/library/Makefile	2026-10-29 11:58:33.368180098 -0400
+@@ -1,6 +1,6 @@
+ include ../Makefile.in
+ 
+-F90FILES = precision.f90 constants.f90 string.f90 commandline.f90 fileio.f90 parser.f90 infnan.f90
++F90FILES = precision.f90 constants.f90 string.f90 commandline.f90 fileio.f90 parser.f90 infnan.f90 vml_shim.f90 gnu_compat.f90
+ LIBFILE = liblibrary.a
+ 
+ OFILES = $(F90FILES:.f90=.o)
+diff -ruN PDRs-Release-1_0/src/library/gnu_compat.f90 PDRs-Release-1_0-patched/src/library/gnu_compat.f90
+--- PDRs-Release-1_0/src/library/gnu_compat.f90	1969-12-31 19:00:00.000000000 -0500
++++ PDRs-Release-1_0-patched/src/library/gnu_compat.f90	2026-10-29 11:58:33.368123812 -0400
+@@ -0,0 +1,9 @@
++!==============================================================================!
++! gnu_compat -- the Intel run-time function IARGC, which commandline.f90
++! declares EXTERNAL, for compilers that do not provide it as an external
++! routine (gfortran).  Returns the number of command-line arguments.
++!==============================================================================!
++integer function iargc()
++  implicit none
++  iargc = command_argument_count()
++end function iargc
+diff -ruN PDRs-Release-1_0/src/library/vml_shim.f90 PDRs-Release-1_0-patched/src/library/vml_shim.f90
+--- PDRs-Release-1_0/src/library/vml_shim.f90	1969-12-31 19:00:00.000000000 -0500
++++ PDRs-Release-1_0-patched/src/library/vml_shim.f90	2026-10-29 11:58:33.368155458 -0400
+@@ -0,0 +1,72 @@
++!==============================================================================!
++! vml_shim -- the one Intel MKL Vector Math routine PDRs uses, VDERFCINV,
++! for builds without MKL (e.g. gfortran).  r(i) = erfcinv(a(i)), 0 < a < 2.
++!
++! erfcinv(y) = -x/sqrt(2) with x the standard-normal quantile of y/2, from
++! Acklam's rational approximation followed by two Halley steps with the
++! intrinsic erfc, which gives full double precision.
++!==============================================================================!
++subroutine VDERFCINV(n, a, r)
++  use precision
++  implicit none
++  integer, intent(in) :: n
++  real(WP), intent(in) :: a(n)
++  real(WP), intent(out) :: r(n)
++  integer :: i
++  real(WP), external :: erfcinv_pdrs
++  do i = 1, n
++     r(i) = erfcinv_pdrs(a(i))
++  end do
++end subroutine VDERFCINV
++
++
++function erfcinv_pdrs(y) result(res)
++  use precision
++  implicit none
++  real(WP), intent(in) :: y
++  real(WP) :: res
++  real(WP), parameter :: a(6) = [-3.969683028665376e+01_WP, 2.209460984245205e+02_WP, &
++       -2.759285104469687e+02_WP, 1.383577518672690e+02_WP, -3.066479806614716e+01_WP, &
++       2.506628277459239e+00_WP]
++  real(WP), parameter :: b(5) = [-5.447609879822406e+01_WP, 1.615858368580409e+02_WP, &
++       -1.556989798598866e+02_WP, 6.680131188771972e+01_WP, -1.328068155288572e+01_WP]
++  real(WP), parameter :: c(6) = [-7.784894002430293e-03_WP, -3.223964580411365e-01_WP, &
++       -2.400758277161838e+00_WP, -2.549732539343734e+00_WP, 4.374664141464968e+00_WP, &
++       2.938163982698783e+00_WP]
++  real(WP), parameter :: d(4) = [7.784695709041462e-03_WP, 3.224671290700398e-01_WP, &
++       2.445134137142996e+00_WP, 3.754408661907416e+00_WP]
++  real(WP), parameter :: plow = 0.02425_WP, sqrt2 = sqrt(2.0_WP)
++  real(WP), parameter :: sqrt2pi = 2.506628274631000502_WP
++  real(WP) :: p, q, rr, x, e, u
++  integer :: k
++
++  if (y <= 0.0_WP) then
++     res = huge(1.0_WP)
++     return
++  else if (y >= 2.0_WP) then
++     res = -huge(1.0_WP)
++     return
++  end if
++  p = 0.5_WP*y
++  if (p < plow) then
++     q = sqrt(-2.0_WP*log(p))
++     x = (((((c(1)*q + c(2))*q + c(3))*q + c(4))*q + c(5))*q + c(6)) / &
++          ((((d(1)*q + d(2))*q + d(3))*q + d(4))*q + 1.0_WP)
++  else if (p <= 1.0_WP - plow) then
++     q = p - 0.5_WP
++     rr = q*q
++     x = (((((a(1)*rr + a(2))*rr + a(3))*rr + a(4))*rr + a(5))*rr + a(6))*q / &
++          (((((b(1)*rr + b(2))*rr + b(3))*rr + b(4))*rr + b(5))*rr + 1.0_WP)
++  else
++     q = sqrt(-2.0_WP*log(1.0_WP - p))
++     x = -(((((c(1)*q + c(2))*q + c(3))*q + c(4))*q + c(5))*q + c(6)) / &
++          ((((d(1)*q + d(2))*q + d(3))*q + d(4))*q + 1.0_WP)
++  end if
++  ! Halley refinement of Phi(x) = p, with Phi(x) = erfc(-x/sqrt2)/2
++  do k = 1, 2
++     e = 0.5_WP*erfc(-x/sqrt2) - p
++     u = e*sqrt2pi*exp(0.5_WP*x*x)
++     x = x - u/(1.0_WP + 0.5_WP*x*u)
++  end do
++  res = -x/sqrt2
++end function erfcinv_pdrs
