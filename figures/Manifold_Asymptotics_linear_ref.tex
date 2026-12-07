@@ -1,0 +1,25 @@
+% Manifold_Asymptotics_linear_ref.tex: TikZ source of Manifold_Asymptotics_linear_ref.pdf,
+% used in main.tex (Fig. fig:tilt, left panel) and cnf-template.tex (Fig. fig:tilt, top panel).
+% Packages, notation and figure styling: figure_preamble.tex.
+% Build: python make_figures.py linear_ref   (every figure: python make_figures.py)
+\documentclass[11pt,border=0pt]{standalone}
+\input{figure_preamble}
+\begin{document}
+\begin{tikzpicture}[scale=1.55]
+  \draw[thick] (0,0) rectangle (4,4);
+  \node[below] at (2,-0.3) {$Z$ [$-$]};
+  \node[left] at (-0.03,2) {$\gpv$ [$-$]};
+  \node[below left] at (0,0) {\small 0};
+  \node[below right] at (4,0) {\small 1};
+  \node[above left] at (0,4) {\small 1};
+  \fill[gray!30] (1.55,0) -- (2.15,0) -- (3.25,4) -- (2.65,4) -- cycle;
+  \draw[dashed] (2,0) -- (2,4);
+  \node[below] at (2,0) {\small $\Zst$};
+  \draw[-{Triangle[angle=60:1.7mm]}] (2.55,1.5) -- (3.10,1.5);
+  \draw[-{Triangle[angle=60:1.7mm]}] (3.10,1.5) -- (3.10,3.4);
+  \node[right, fill=white, fill opacity=0.8, text opacity=1, inner sep=2pt] at (2.8,2.2) {\scriptsize $\chizl / \chizz$};
+  \draw[|-|] (2.59,3.75) -- (3.19,3.75);
+  \node[below] at (2.8,3.75) {\scriptsize $\betaL^{-1}$};
+  \node at (2,4.2) {\small constant $a > 0$};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,37 @@
+% Manifold_Asymptotics_S_Curve_gamma_0.tex: TikZ source of Manifold_Asymptotics_S_Curve_gamma_0.pdf,
+% used in main.tex (Fig. fig:scurve_linan).
+% Packages, notation and figure styling: figure_preamble.tex.
+% Build: python make_figures.py S_Curve_gamma_0   (every figure: python make_figures.py)
+\documentclass[11pt,border=0pt]{standalone}
+\input{figure_preamble}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=10.4cm, height=8.4cm,
+  xlabel={Reduced Damk\"ohler number $\hat{\mathrm{Da}} \propto \mathrm{Da} / \betaL^3$ [$-$]}, xlabel style={yshift=0.3em},
+  ylabel={Reactant leakage $h(0)$ [$-$] (axis inverted) \\(scaled temperature deficit at extinction)}, ylabel style={yshift=-0.5em},
+  ylabel style={align=center}, % <-- Added to enable the line break
+  xmin=0.8, xmax=1.6, ymin=1, ymax=4.5,
+  y dir=reverse,
+  legend cell align=left, legend style={at={(0.19,0.61)}, anchor=west, font=\small},
+  grid=both, grid style={gray!20},
+]
+% LiÃ±Ã¡n's correlation line
+\addplot[thick, blue, dashed] coordinates {(0.85626, 1) (0.85626, 4.5)};
+\addlegendentry{Li\~n\'an's correlation ($\hat{\mathrm{Da}}_E \approx 0.8563$)}
+
+% Plot the main S-curve branch (gamma = 0)
+\addplot[thick,black] coordinates {
+  (1.5100,1.200)(1.1147,1.500)(0.9383,1.800)(0.8646,2.100)
+  (0.84936,2.3423) % The turning point
+  (0.8501,2.400)(0.8769,2.700)(0.9378,3.000)(1.0313,3.300)
+  (1.1595,3.600)(1.3270,3.900)(1.5409,4.200)
+};
+\addlegendentry{Reaction branch ($\gamma = 0$)}
+
+% Highlight the exact turning point
+\addplot[only marks,mark=*,mark size=2.5pt,black] coordinates {(0.84936,2.3423)};
+\addlegendentry{Computed turning point ($\hat{\mathrm{Da}}_E \approx 0.8494$)}
+\end{axis}
+\end{tikzpicture}
+\end{document}

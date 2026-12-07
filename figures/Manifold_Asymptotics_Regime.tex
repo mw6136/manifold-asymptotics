@@ -1,0 +1,47 @@
+% Data: pdrs/results/beta_L_estimates.json, P1_edges_vs_R_finest_grids.json, paper_chevron_data_H2-diluted_R1.json.
+% Manifold_Asymptotics_Regime.tex: TikZ source of Manifold_Asymptotics_Regime.pdf,
+% used in main.tex (Fig. fig:scholtissek_regimes) and cnf-template.tex (Fig. fig:scholtissek).
+% Packages, notation and figure styling: figure_preamble.tex.
+% Build: python make_figures.py Regime   (every figure: python make_figures.py)
+\documentclass[11pt,border=0pt]{standalone}
+\input{figure_preamble}
+\begin{document}
+\begin{tikzpicture}
+\begin{loglogaxis}[
+  width=10.4cm, height=8.4cm,
+  xlabel={Dimensionless curvature $\kappa_Z l_m$ [$-$]}, xlabel style={yshift=0.3em},
+  ylabel={Layer Zel'dovich number $\betaL = (\Delta Z)_\mathrm{rxn}^{-1}$ [$-$]}, ylabel style={yshift=-0.5em},
+  xmin=1, xmax=30000, ymin=2, ymax=200,
+  legend pos=south east, legend cell align=left, legend style={font=\small},
+  grid=both, grid style={gray!20},
+  domain=1:10000,
+]
+
+% Regime III shaded regions for specific fuels
+\addplot [draw=none, fill=blue, fill opacity=0.15] coordinates {
+  (24.61, 8.46) (62.14, 15.69) (30000, 15.69) (30000, 8.46) (24.61, 8.46)
+};
+\addplot [draw=none, fill=red, fill opacity=0.15] coordinates {
+  (332.55, 48) (940.64, 96) (30000, 96) (30000, 48) (332.55, 48)
+};
+
+% Boundary: Regime I / Regime II (e = v -> B_L = K_Z l_m)
+\addplot[thick, black, dashed, domain=2:200] {x};
+\node[anchor=south east, rotate=60] at (axis cs:25,24) {$\kappa_Z l_m = \betaL$};
+
+% Boundary: Regime II / Regime III (e^3 = v^2 -> B_L = (K_Z l_m)^{2/3} -> K_Z l_m = B_L^{3/2})
+\addplot[thick, black, domain=1:10000] {x^(2/3)};
+\node[anchor=south east, rotate=50] at (axis cs:150,28) {$\kappa_Z l_m = \betaL^{3/2}$};
+
+% Regime labels
+\node[font=\bfseries, align=center, fill=white, fill opacity=0.8, text opacity=1, inner sep=3pt] at (axis cs:7, 125) {Regime I\\[-0.5ex] \normalfont\scriptsize (Classical Flamelet)};
+\node[font=\bfseries, align=center, fill=white, fill opacity=0.8, text opacity=1, inner sep=3pt] at (axis cs:400, 125) {Regime II\\[-0.5ex] \normalfont\scriptsize (Curvature-affected)};
+\node[font=\bfseries, align=center, fill=white, fill opacity=0.8, text opacity=1, inner sep=3pt] at (axis cs:1600, 4) {Regime III\\[-0.5ex] \normalfont\scriptsize (Multi-dimensional)};
+
+% Fuel labels
+\node[blue, anchor=south west, font=\small, align=left] at (axis cs:110, 8.29) {Regime III for diluted $\mathrm{H_2}$ \\ ($\betaL \approx 8.5$--$15.7$)};
+\node[red, anchor=south west, font=\small, align=left] at (axis cs:750, 48) {Regime III for $\mathrm{CH_4}$ \\ ($\betaL \approx 48$--$96$)};
+
+\end{loglogaxis}
+\end{tikzpicture}
+\end{document}

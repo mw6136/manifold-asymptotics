@@ -1,0 +1,101 @@
+% Manifold_Asymptotics_S_Curve.tex: TikZ source of Manifold_Asymptotics_S_Curve.pdf,
+% used in main.tex (Fig. fig:scurves_branches).
+% Packages, notation and figure styling: figure_preamble.tex.
+% Build: python make_figures.py S_Curve   (every figure: python make_figures.py)
+\documentclass[11pt,border=0pt]{standalone}
+\input{figure_preamble}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=11cm, height=8.5cm,
+  xlabel={Reduced Damk\"ohler number $\hat{\mathrm{Da}}$ [$-$]}, xlabel style={yshift=0.3em},
+  ylabel={Reactant leakage $h(0)$ [$-$]}, ylabel style={yshift=-0.5em},
+  xmin=0.2, xmax=1.75, ymin=0, ymax=26,
+  y dir=reverse,
+  legend pos=outer north east, legend cell align=left,
+  legend style={font=\normalsize},
+  grid=both, grid style={gray!20},
+]
+
+% ---------------- branches ----------------
+\addplot[very thick,black] coordinates
+{(1.5100,1.200)(1.1147,1.500)(0.9383,1.800)(0.8646,2.100)(0.8501,2.400)(0.8769,2.700)
+ (0.9378,3.000)(1.0313,3.300)(1.1595,3.600)(1.3270,3.900)(1.5409,4.200)};
+\addlegendentry{$\gamma = 0$}
+
+\addplot[very thick,blue] coordinates
+{(1.5447,1.200)(1.1561,1.500)(0.9785,1.800)(0.8942,2.100)(0.8582,2.400)(0.8506,2.700)
+ (0.8614,3.000)(0.8855,3.300)(0.9199,3.600)(0.9630,3.900)(1.0140,4.200)(1.0724,4.500)
+ (1.1381,4.800)(1.2112,5.100)(1.2920,5.400)(1.3808,5.700)};
+\addlegendentry{$\gamma = 0.3$}
+
+\addplot[very thick,cyan!70!black,densely dashed] coordinates
+{(1.5945,1.200)(1.1229,1.600)(0.9337,2.000)(0.8452,2.400)(0.8025,2.800)(0.7845,3.200)
+ (0.7817,3.600)(0.7893,4.000)(0.8047,4.400)(0.8265,4.800)(0.8539,5.200)(0.8865,5.600)
+ (0.9240,6.000)(0.9665,6.400)(1.0139,6.800)(1.0665,7.200)(1.1245,7.600)(1.1882,8.000)
+ (1.2579,8.400)(1.3341,8.800)};
+\addlegendentry{$\gamma = 0.5$}
+
+\addplot[very thick,teal,dashed] coordinates
+{(1.6218,1.200)(1.0183,1.800)(0.8300,2.400)(0.7515,3.000)(0.7170,3.600)(0.7052,4.200)
+ (0.7074,4.800)(0.7196,5.400)(0.7397,6.000)(0.7668,6.600)(0.8002,7.200)(0.8399,7.800)
+ (0.8858,8.400)(0.9382,9.000)(0.9975,9.600)(1.0639,10.200)(1.1382,10.800)(1.2208,11.400)};
+\addlegendentry{$\gamma = 0.6$}
+
+\addplot[very thick,orange!90!black,dashdotted] coordinates
+{(1.6487,1.200)(1.0221,1.800)(0.8102,2.400)(0.7101,3.000)(0.6552,3.600)(0.6232,4.200)
+ (0.6049,4.800)(0.5956,5.400)(0.5930,6.000)(0.5955,6.600)(0.6022,7.200)(0.6126,7.800)
+ (0.6264,8.400)(0.6433,9.000)(0.6631,9.600)(0.6860,10.200)(0.7117,10.800)(0.7404,11.400)
+ (0.7722,12.000)(0.8071,12.600)(0.8452,13.200)(0.8869,13.800)};
+\addlegendentry{$\gamma = 0.7$}
+
+\addplot[very thick,violet,loosely dashed] coordinates
+{(1.6738,1.200)(0.8811,2.100)(0.6680,3.000)(0.5707,3.900)(0.5164,4.800)(0.4832,5.700)
+ (0.4625,6.600)(0.4501,7.500)(0.4435,8.400)(0.4415,9.300)(0.4432,10.200)(0.4479,11.100)
+ (0.4554,12.000)(0.4653,12.900)(0.4776,13.800)(0.4921,14.700)(0.5087,15.600)(0.5276,16.500)
+ (0.5486,17.400)(0.5719,18.300)(0.5975,19.200)};
+\addlegendentry{$\gamma = 0.8$}
+
+\addplot[very thick,red,densely dotted] coordinates
+{(1.6965,1.200)(0.6632,2.800)(0.4673,4.400)(0.3805,6.000)(0.3312,7.600)(0.3002,9.200)
+ (0.2797,10.800)(0.2658,12.400)(0.2564,14.000)(0.2504,15.600)(0.2470,17.200)
+ (0.2456,18.800)(0.2458,20.400)(0.2475,22.000)(0.2504,23.600)(0.2545,25.200)};
+\addlegendentry{$\gamma = 0.9$}
+
+% ---------- LINAN Eq. (82): vertical reference marks at each turning point ----------
+% Each line is centered on the turning point y-coordinate with a total height of 3.7 (+/- 1.85)
+\addplot[very thick,red,forget plot] coordinates {(0.8563,0.50)(0.8563,4.20)}; % gamma=0.0
+\addplot[very thick,red,forget plot] coordinates {(0.8492,0.83)(0.8492,4.53)}; % gamma=0.3
+\addplot[very thick,red,forget plot] coordinates {(0.7773,1.67)(0.7773,5.37)}; % gamma=0.5
+\addplot[very thick,red,forget plot] coordinates {(0.7014,2.56)(0.7014,6.26)}; % gamma=0.6
+\addplot[very thick,red,forget plot] coordinates {(0.5911,4.17)(0.5911,7.87)}; % gamma=0.7
+\addplot[very thick,red,forget plot] coordinates {(0.4408,7.51)(0.4408,11.21)}; % gamma=0.8
+\addplot[very thick,red] coordinates {(0.2454,17.57)(0.2454,21.27)}; % gamma=0.9
+\addlegendentry{Li\~n\'an Eq.~(82)}
+
+% ---------- turning-point locus: 37 points at d(gamma)=0.025 ----------
+\addplot[ultra thick,black!55,smooth] coordinates
+{(0.8494,2.345)(0.8496,2.357)(0.8501,2.364)(0.8510,2.374)(0.8520,2.389)
+ (0.8532,2.407)(0.8542,2.430)(0.8551,2.458)(0.8555,2.490)(0.8554,2.528)
+ (0.8546,2.571)(0.8530,2.621)(0.8504,2.678)(0.8468,2.742)(0.8419,2.816)
+ (0.8357,2.899)(0.8280,2.993)(0.8189,3.100)(0.8081,3.221)(0.7956,3.359)
+ (0.7813,3.516)(0.7651,3.696)(0.7470,3.901)(0.7269,4.136)(0.7046,4.408)
+ (0.6802,4.722)(0.6535,5.087)(0.6244,5.515)(0.5930,6.020)(0.5590,6.623)
+ (0.5225,7.351)(0.4834,8.243)(0.4415,9.361)(0.3969,10.800)(0.3494,12.717)
+ (0.2989,15.400)(0.2455,19.423)};
+\addlegendentry{turning-point trace}
+
+% markers at each tabulated gammaof gamma only
+\addplot[only marks,mark=*,mark size=2.4pt,
+         mark options={fill=black,draw=black},forget plot] coordinates
+{(0.8494,2.345)(0.8520,2.388)(0.8555,2.490)(0.8504,2.678)(0.8280,2.993)
+ (0.7813,3.516)(0.7046,4.408)(0.5930,6.020)(0.4415,9.361)(0.2455,19.423)};
+
+% direction annotation
+\draw[-{Triangle[angle=60:2.55mm]},black,very thick]
+  (1.05,5.6) -- (0.39,16.3);
+\node[font=\small,black,rotate=-50] at (axis cs:0.7,16.4)
+  {increasing $\gamma$};
+\end{axis}
+\end{tikzpicture}
+\end{document}

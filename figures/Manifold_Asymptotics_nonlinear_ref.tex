@@ -1,0 +1,23 @@
+% Manifold_Asymptotics_nonlinear_ref.tex: TikZ source of Manifold_Asymptotics_nonlinear_ref.pdf,
+% used in main.tex (Fig. fig:tilt, right panel) and cnf-template.tex (Fig. fig:tilt, bottom panel).
+% Packages, notation and figure styling: figure_preamble.tex.
+% Build: python make_figures.py nonlinear_ref   (every figure: python make_figures.py)
+\documentclass[11pt,border=0pt]{standalone}
+\input{figure_preamble}
+\begin{document}
+\begin{tikzpicture}[scale=1.55]
+  \draw[thick] (0,0) rectangle (4,4);
+  \node[below] at (2,-0.3) {$Z$ [$-$]};
+  \node[left] at (-0.03,2) {$\gpv$ [$-$]};
+  \node[below left] at (0,0) {\small 0};
+  \node[below right] at (4,0) {\small 1};
+  \node[above left] at (0,4) {\small 1};
+  \fill[gray!30] (0.60,0) -- (1.20,0) -- (2.00,2.91) -- (2.80,0) -- (3.40,0)
+                 -- (2.30,4) -- (1.70,4) -- cycle;
+  \draw[dashed] (2,0) -- (2,4);
+  \node[below] at (2,0) {\small $\Zst$};
+  \node at (0.55,1.4) {\small $a > 0$};
+  \node at (3.45,1.4) {\small $a < 0$};
+  \node at (2,4.2) {\small $\tanh$ model, $s > 0$};
+\end{tikzpicture}
+\end{document}

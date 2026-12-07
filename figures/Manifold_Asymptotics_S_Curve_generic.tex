@@ -1,0 +1,64 @@
+% Manifold_Asymptotics_S_Curve_generic.tex: TikZ source of Manifold_Asymptotics_S_Curve_generic.pdf,
+% used in main.tex (Fig. fig:generic_scurve).
+% Packages, notation and figure styling: figure_preamble.tex.
+% Build: python make_figures.py S_Curve_generic   (every figure: python make_figures.py)
+\documentclass[11pt,border=0pt]{standalone}
+\input{figure_preamble}
+\begin{document}
+\begin{tikzpicture}[xscale=1.7, yscale=1.4, >={Triangle[angle=60:1.7mm]}]
+  % Grid & Axes
+  \draw[gray!20, thin, step=1] (0,0) grid (6,5);
+
+  % Axes with centered, rotated, and enlarged labels
+  \draw[axis arrow, thick] (0,0) -- (6.5,0)
+    node[midway, below=0.1cm, font=\large] {Reduced Damk\"ohler number $\hat{\mathrm{Da}}$ [$-$]};
+  \draw[axis arrow, thick] (0,0) -- (0,5.5)
+    node[left=0.6cm, rotate=90, font=\large] {System State (e.g., $T_{\max}$) \quad\qquad\qquad};
+
+  % Base S-curve
+  % Lower branch (Frozen/Ignition)
+  % in=-90 enforces a vertical tangent at the turning point, creating the correct concave-up shape
+  \draw[thick] (0,0.5) to[out=5,in=-90] (4.5,1.5) coordinate (ign);
+  % Middle branch (Unstable partial burning)
+  \draw[thick, dashed, gray] (ign) to[out=90,in=-90] (1.5,3.5) coordinate (ext);
+  % Upper branch (Diffusion flame)
+  \draw[thick] (ext) to[out=90,in=185] (6,4.5);
+
+  \fill (ext) circle (2pt);
+  \fill (ign) circle (2pt);
+
+  % Branch Labels
+  \node[above, font=\small, text=black] at (4.5, 4.57) {Fully burning (Diffusion-flame regime)};
+  \node[right, gray, font=\small, fill=white, fill opacity=0.8, text opacity=1, inner sep=2pt] at (1.9, 2.5) {Partial burning (unstable)};
+  \node[below, font=\small, text=black] at (2.2, 0.45) {Extinguished (nearly frozen / ignition)};
+
+  % Turning points
+  \node[left, align=right, font=\small] at (2.65, 3.5) {Extinction\\[-0.5ex] Limit $\hat{\mathrm{Da}}_E$};
+  \node[right, align=left, font=\small] at (4.55, 1.5) {Ignition\\[-0.5ex] Limit};
+
+  % Effect 1: advection (translation)
+  % The translation vector is kept, but the text node is now free-floating
+  \draw[thick, blue, densely dotted] (0.5, 3.5) coordinate (ext2) to[out=90,in=185] (5, 4.6);
+  \draw[thick, blue, densely dotted] (ext2) to[out=-90,in=110] (1.8, 2.5);
+  \draw[<->, blue, thick] (0.5, 3.5) -- (1.45, 3.5);
+  \node[blue, font=\scriptsize, align=center, fill=white, fill opacity=0.8, text opacity=1, inner sep=2pt] at (0.77, 3.9) {Advection ($c$)\\[-0.5ex]translates limit};
+
+  % Effect 2: Progress Variable Diffusion (Painleve extension)
+  \draw[thick, red] (3.0, 4.15) to[out=190,in=85] (1.0, 3.0) to[out=-95, in=120] (1.6, 1.5);
+  \node[red, font=\scriptsize, align=center, fill=white, fill opacity=0.8, text opacity=1, inner sep=2pt] (rednode) at (1.9, 1.9) {$\chill$ diffusion regularizes turning point\\[-0.5ex](Painlev\'e 2/5 law extension)};
+  \draw[->, red, thick] (rednode) -- (1.1, 2.7);
+
+  % Inset for Zero Mode
+  \begin{scope}[shift={(4.6, 2.0)}]
+    \draw[thin, fill=white, rounded corners=0pt] (0, 0) rectangle (3.1, 2.3);
+    \node[font=\small] at (1.4, 2.1) {Zero Mode $\varphi(\xi)$};
+    \draw[->, very thin] (0.2, 0.5) -- (2.3, 0.5) node[right, font=\footnotesize] {$\xi$};
+    \draw[->, very thin] (0.8, 0.35) -- (0.8, 1.9);
+    \draw[thick, black] (0.8, 1.3) to[out=0, in=180] (1.9, 0.85) -- (2.3, 0.85);
+    \draw[thick, black] (0.8, 1.3) to[out=180, in=0] (0.35, 0.85) -- (0.2, 0.85);
+    \draw[dashed, very thin] (0.2, 0.85) -- (2.3, 0.85) node[right, font=\footnotesize] {$\varphi_\infty \neq 0$};
+    \node[font=\footnotesize, align=center, text=black] at (1.4, 0.2) {Delocalized asymptote};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

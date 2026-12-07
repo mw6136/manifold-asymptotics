@@ -1,0 +1,46 @@
+% Data: pdrs/results/beta_L_estimates.json, P1_edges_vs_R_finest_grids.json, paper_chevron_data_H2-diluted_R1.json.
+% Manifold_Asymptotics_Power_law.tex: TikZ source of Manifold_Asymptotics_Power_law.pdf,
+% used in main.tex (Fig. fig:twofifths); cnf-template.tex uses Manifold_Asymptotics_Power_law_compact.
+% Packages, notation and figure styling: figure_preamble.tex.
+% Build: python make_figures.py Power_law   (every figure: python make_figures.py)
+\documentclass[11pt,border=0pt]{standalone}
+\input{figure_preamble}
+\begin{document}
+\begin{tikzpicture}
+\begin{loglogaxis}[
+  width=10.4cm, height=8.4cm,
+  xlabel={Effective progress-variable diffusion $\Pi \, \|\varphi\|^{2}$ [$-$]}, xlabel style={yshift=0.3em}, ylabel={Burning extent past the transition [$-$]},  ylabel style={yshift=-0.5em},
+  xmin=5e-5, xmax=0.2, ymin=1e-5, ymax=1.6,
+  legend pos=outer north east, legend columns=1, legend cell align=left, legend style={font=\small},
+  grid=both, grid style={gray!20},
+]
+\addplot[only marks,mark=*,mark size=2.2pt,black] coordinates
+{(1e-4,0.078320)(3e-4,0.120670)(1e-3,0.193600)(3e-3,0.297830)
+ (1e-2,0.476080)(3e-2,0.731220)(1e-1,1.165070)};
+\addlegendentry{reduced equation, $\ell s^{*}$}
+\addplot[thick,red,domain=5e-5:0.2,samples=40] {3.118*x^0.4};
+\addlegendentry{$3.118 \, (\Pi \, \|\varphi\|^{2})^{2/5}$}
+% PDRs (maniZL) runs (pdrs/results/P1_edges_vs_R_finest_grids.json, beta_L_estimates.json)
+% h2dil: beta_L = 12.30, ||phi||^2 = 9.82, Pi ||phi||^2 = 0.06492 R
+\addplot[only marks,mark=*,mark size=2.2pt,blue] coordinates
+  {(0.001948,0.001723) (0.006492,0.005267) (0.01948,0.0131) (0.06492,0.02762) (0.1948,0.04077)};
+\addlegendentry{\texttt{PDRs}, diluted H$_2$}
+% z055: beta_L = 42.31, ||phi||^2 = 11.41, Pi ||phi||^2 = 0.00637 R
+\addplot[only marks,mark=diamond*,mark size=2.8pt,red] coordinates
+  {(0.0001911,6.068e-05) (0.000637,0.0001967) (0.001911,0.0005757) (0.00637,0.001965) (0.01911,0.00752)};
+\addlegendentry{\texttt{PDRs}, H$_2$/N$_2$}
+% z055: not converged with the grid, or past a member label of the reference
+\addplot[only marks,mark=diamond,mark size=2.8pt,red,forget plot] coordinates
+  {(0.0637,0.01161)};
+% ch4f: beta_L = 67.00, ||phi||^2 = 12.76, Pi ||phi||^2 = 0.002842 R
+\addplot[only marks,mark=pentagon*,mark size=2.8pt,teal] coordinates
+  {(2.842e-05,2.885e-05) (8.525e-05,8.732e-05) (0.0002842,0.0002926) (0.0008525,0.0008992)};
+\addlegendentry{\texttt{PDRs}, CH$_4$/air}
+% ch4f: not converged with the grid, or past a member label of the reference
+\addplot[only marks,mark=pentagon,mark size=2.8pt,teal,forget plot] coordinates
+  {(0.002842,0.003032) (0.008525,0.004245) (0.02842,0.005571)};
+\addplot[thick,black,dashed,forget plot] coordinates {(0.001948,0.002154) (0.1948,0.2154)}
+  node[pos=0.55, sloped, above, font=\small] {slope 1};
+\end{loglogaxis}
+\end{tikzpicture}
+\end{document}

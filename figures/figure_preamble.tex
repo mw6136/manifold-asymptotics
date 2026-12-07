@@ -1,0 +1,74 @@
+% figure_preamble.tex: packages, notation and styling shared by the figure
+% sources in this folder; each Manifold_Asymptotics_<name>.tex loads it with
+% \input{figure_preamble}.  The notation macros are those of main.tex and
+% cnf-template.tex.
+\usepackage{stmaryrd}
+\usepackage{mathtools}
+\usepackage{amsmath,amssymb,bm,microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta,patterns,decorations.pathmorphing}
+%=====================================================================
+%  ARROWHEADS AND SIGNS
+%  Arrowheads are solid equilateral triangles (60 degree tip).  The tip of
+%  ->, <- and <-> is set here; axes use the larger tip of "axis arrow",
+%  and figures that size their own arrows use Triangle[angle=60:<height>].
+%  Inside a tikzpicture, a minus sign in front of a number (tick labels,
+%  exponents, values) is shortened to the width of a digit (0.65 of its
+%  length), keeping its thickness, and a plus sign in front of a number is
+%  scaled to 0.8 about the math axis.  The unit [$-$] keeps the usual sign.
+%=====================================================================
+\tikzset{>={Triangle[angle=60:4.25pt]},
+  axis arrow/.style={-{Triangle[angle=60:6pt]}}}
+\makeatletter
+\mathchardef\figsigns@fullminus=\mathcode`\-
+\mathchardef\figsigns@fullplus=\mathcode`\+
+\newif\iffigsigns@num
+\def\figsigns@stop{\figsigns@stop}
+\def\figsigns@digits{0123456789.}
+\def\figsigns@loop#1{%
+  \ifx#1\figsigns@stop\else
+    \ifx\figsigns@next#1\figsigns@numtrue\fi
+    \expandafter\figsigns@loop
+  \fi}
+\def\figsigns@test{\figsigns@numfalse
+  \expandafter\figsigns@loop\figsigns@digits\figsigns@stop}
+\def\figsigns@sm#1#2{\scalebox{0.65}[1]{$\m@th#1\figsigns@fullminus$}}
+\def\figsigns@sp#1#2{\vcenter{\hbox{\scalebox{0.8}{$\m@th#1\figsigns@fullplus$}}}}
+\def\figsigns@shortminus{\mathbin{\mathpalette\figsigns@sm\relax}}
+\def\figsigns@smallplus{\mathbin{\mathpalette\figsigns@sp\relax}}
+\def\figsigns@minus{\futurelet\figsigns@next\figsigns@minus@}
+\def\figsigns@minus@{\figsigns@test
+  \iffigsigns@num\expandafter\figsigns@shortminus
+  \else\expandafter\figsigns@fullminus\fi}
+\def\figsigns@plus{\futurelet\figsigns@next\figsigns@plus@}
+\def\figsigns@plus@{\figsigns@test
+  \iffigsigns@num\expandafter\figsigns@smallplus
+  \else\expandafter\figsigns@fullplus\fi}
+\begingroup\lccode`\~=`\-\lowercase{\endgroup\let~}\figsigns@minus
+\begingroup\lccode`\~=`\+\lowercase{\endgroup\let~}\figsigns@plus
+\makeatother
+\tikzset{every picture/.append style={execute at begin picture={%
+  \mathcode`\-="8000 \mathcode`\+="8000 }}}
+
+%=====================================================================
+%  NOMENCLATURE
+%  Mueller (2020) denotes the generalized progress variable by \Lambda.
+%  The turning point amplitude scale is \Aamp (script A) to avoid the collision.
+%=====================================================================
+\newcommand{\gpv}{\Lambda}
+\newcommand{\Aamp}{\mathcal{A}}
+\newcommand{\chizz}{\chi_{ZZ}}
+\newcommand{\chizl}{\chi_{Z\gpv}}
+\newcommand{\chill}{\chi_{\gpv\gpv}}
+\newcommand{\mdotl}{\dot{m}_{\gpv}}
+\newcommand{\mdotk}{\dot{m}_{k}}
+\newcommand{\Zst}{Z_{\mathrm{st}}}
+\newcommand{\betaL}{\beta_{L}}
+\newcommand{\dd}{\mathrm{d}}
+
+% Numbers of the references cited inside figures, as in main.tex's
+% bibliography (written by make_figures.py)
+\InputIfFileExists{figure_citations.tex}{}{}
